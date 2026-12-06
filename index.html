@@ -248,11 +248,11 @@
 
     .hero-sub {
       font-family: "Mulish", sans-serif;
-      font-size: clamp(12px, 1.1vw, 14px);
+      font-size: clamp(12px, 1.1vw, 16px);
       font-weight: 800;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #ffffff;
+      color: #ffffffb7;
     }
 
     .hero-desc {
@@ -579,7 +579,7 @@
 
     .gs-dot.active {
       opacity: 1;
-      background: var(--orange);
+      background: color #ffffff;
       transform: scale(1.5);
     }
 
@@ -657,15 +657,6 @@
       border-bottom: 1px solid rgba(138,143,168,0.14);
     }
 
-    .diff-panel__dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--orange);
-      box-shadow: 0 0 6px rgba(240,112,32,0.6);
-      flex-shrink: 0;
-    }
-
     .diff-panel__filename {
       font-family: "JetBrains Mono", monospace;
       font-size: 11px;
@@ -682,6 +673,7 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: rgba(138,143,168,0.5);
+
     }
 
     .diff-panel__body {
@@ -727,20 +719,20 @@
 
     .diff-line--rm .diff-line__mark,
     .diff-line--rm .diff-line__text {
-      color: #e05a5a;
+      color: #ff0000;
     }
 
     .diff-line--rm .diff-line__text {
       text-decoration: line-through;
-      text-decoration-color: rgba(224,90,90,0.35);
+      text-decoration-color: rgba(250, 0, 0, 0.35);
     }
 
     .diff-line--add {
-      background: rgba(34,197,94,0.07);
+      background: rgba(0, 255, 55, 0.07);
     }
 
     .diff-line--add .diff-line__mark {
-      color: #22c55e;
+      color: #00ff40;
     }
 
     .diff-line--add .diff-line__text {
@@ -860,7 +852,7 @@
     .identity-grid__arrow {
       color: var(--mid);
       font-size: 22px;
-      opacity: 0.6;
+      opacity: 0.5;
     }
 
     .identity-panel__note {
@@ -909,77 +901,88 @@
       padding-bottom: 65px;
     }
 
-    .team-entry {
+    .member {
+      max-width: 800px;
+      margin: 0 auto 28px;
+      background: rgba(255,255,255,0.015);
+      border: 1px solid rgba(138,143,168,0.18);
+      box-shadow: 0 30px 60px -20px rgba(0,0,0,0.5);
+    }
+
+    .member__row {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .member__body {
+      flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
       gap: 28px;
-      max-width: 80%;
-      margin: 0 auto;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.014);
-      border-radius: 125px;
-      padding: 30px 40px;
+      padding: 28px 36px;
     }
 
-    .team-entry__avatar {
-      text-decoration: none;
+    .member__body img {
+      width: 96px;
+      height: 96px;
       flex-shrink: 0;
-      display: block;
-    }
-
-    .team-entry img {
-      width: 120px;
-      height: 120px;
       object-fit: cover;
-      border-radius: 100%;
+      border-radius: 50%;
       border: 1px solid rgba(232,233,238,0.18);
-      transition: transform 0.3s ease, border-color 0.3s ease;
       display: block;
     }
 
-    .team-entry img:hover {
-      transform: scale(1.05);
-      border-color: rgba(240,168,32,0.5);
-    }
-
-    .team-entry__text {
+    /* job title sits above the name as a small label */
+    .member__text {
       min-width: 0;
-    }
-
-    .team-entry__name {
-      font-family: "DM Serif Display", serif;
-      font-style: italic;
-      font-weight: 400;
-      font-size: clamp(30px, 3.6vw, 46px);
-      line-height: 1;
-      color: var(--light);
-      margin: 0 0 6px;
       display: flex;
-      align-items: baseline;
+      flex-direction: column-reverse;
       gap: 10px;
     }
 
-    .team-entry__name a {
-      display: inline-flex;
-      color: var(--mid);
-      transition: color 0.2s ease;
-    }
-
-    .team-entry__name a:hover {
-      color: var(--gold);
-    }
-
-    .team-entry__name a svg {
-      width: 15px;
-      height: 15px;
-    }
-
-    .team-entry__role {
+    .member__name {
       font-family: "Mulish", sans-serif;
-      font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      color: var(--mid);
+      font-weight: 1000;
+      font-size: clamp(28px, 3.2vw, 40px);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--light);
+    }
+
+    .member__role {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      font-size: 11.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .member__link {
+      flex-shrink: 0;
+      width: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e0262c;
+      color: #fff;
+      border-left: 1px solid rgba(138,143,168,0.18);
+      transition: var(--t);
+    }
+
+    .member__link svg {
+      width: 30px;
+      height: 30px;
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .member__link:hover {
+      background: #f23a40;
+    }
+
+    .member__link:hover svg {
+      transform: scale(1.15) rotate(-8deg);
     }
 
     footer {
@@ -1245,14 +1248,23 @@
         max-width: 320px;
       }
 
-      .team-entry {
-        flex-direction: column;
-        text-align: center;
-        gap: 18px;
+      .member__body {
+        gap: 16px;
+        padding: 20px 18px;
       }
 
-      .team-entry__name {
-        justify-content: center;
+      .member__body img {
+        width: 64px;
+        height: 64px;
+      }
+
+      .member__link {
+        width: 72px;
+      }
+
+      .member__link svg {
+        width: 24px;
+        height: 24px;
       }
 
       .footer-buttons {
@@ -1805,8 +1817,6 @@
 
       <div class="diff-panel__tab">
 
-        <span class="diff-panel__dot"></span>
-
         <span class="diff-panel__filename">about.txt</span>
 
         <span class="diff-panel__lang">diff</span>
@@ -1996,80 +2006,57 @@
 
     <div class="team-container">
 
-      <div class="team-entry">
+      <div class="member">
 
-        <a class="team-entry__avatar" href="https://www.instagram.com/lord_parcyval" target="_blank">
+        <div class="diff-panel__tab">
+          <span class="diff-panel__filename">parsy.profile</span>
+          <span class="diff-panel__lang">founder</span>
+        </div>
 
-          <img src="marian.png" alt="Marian">
+        <div class="member__row">
 
-        </a>
+          <div class="member__body">
+            <img src="marian.png" alt="Parsy">
+            <div class="member__text">
+              <h3 class="member__name">Parsy</h3>
+              <p class="member__role" style="color: rgba(255, 187, 0, 0.4);">Founder · Game Design</p>
+            </div>
+          </div>
 
-        <div class="team-entry__text">
-
-          <h3 class="team-entry__name">
-
-            Parsy
-
-            <a href="https://www.instagram.com/lord_parcyval" target="_blank" aria-label="Marian's Instagram">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-
-                <line x1="5" y1="12" x2="19" y2="12"/>
-
-                <polyline points="12 5 19 12 12 19"/>
-
-              </svg>
-
-            </a>
-
-          </h3>
-
-          <p class="team-entry__role">
-
-            <span style="color: rgba(255, 187, 0, 1);">
-              Founder · Game Design
-            </span>
-
-          </p>
+          <a class="member__link" href="https://www.instagram.com/lord_parcyval" target="_blank" aria-label="Parsy's Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+          </a>
 
         </div>
 
       </div>
-            <div class="team-entry">
 
-        <a class="team-entry__avatar" href="https://discord.com/users/452486308913479683" target="_blank">
+      <div class="member">
 
-          <img src="khalil.jpg" alt="Khalil">
+        <div class="diff-panel__tab">
+          <span class="diff-panel__filename">khalil.profile</span>
+          <span class="diff-panel__lang">music</span>
+        </div>
 
-        </a>
+        <div class="member__row">
 
-        <div class="team-entry__text">
+          <div class="member__body">
+            <img src="khalil.jpg" alt="Khalil">
+            <div class="member__text">
+              <h3 class="member__name">Khalil</h3>
+              <p class="member__role" style="color: rgba(0, 183, 255, 0.4);">Music Composer</p>
+            </div>
+          </div>
 
-          <h3 class="team-entry__name">
-
-            Khalil
-
-            <a href="https://discord.com/users/452486308913479683" target="_blank" aria-label="Khalil's Discord">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-
-                <line x1="5" y1="12" x2="19" y2="12"/>
-
-                <polyline points="12 5 19 12 12 19"/>
-
-              </svg>
-
-            </a>
-
-          </h3>
-
-          <p class="team-entry__role">
-
-            <span style="color: rgb(0, 183, 255);">
-              Music Composer
-            </span>
-
-          </p>
+          <a class="member__link" href="https://discord.com/users/452486308913479683" target="_blank" aria-label="Khalil's Discord">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+          </a>
 
         </div>
 
