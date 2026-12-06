@@ -185,13 +185,57 @@
       max-width: 520px;
     }
 
-    .hero-title {
+    .hero-text {
+      position: relative;
+    }
+
+    .hero-ghost {
+      margin-left: -0.11em;
+      user-select: none;
+      white-space: nowrap;
       font-family: "Mulish", sans-serif;
       font-weight: 1000;
-      font-size: clamp(64px, 10vw, 130px);
-      letter-spacing: -0.04em;
-      color: var(--light);
+      font-size: clamp(96px, 14vw, 190px);
+      letter-spacing: 0;
       line-height: 0.92;
+      width: max-content;
+      /* padding keeps descenders (the "y") inside the painted area; negative margins cancel it out */
+      padding: 0.08em 0.06em 0.24em;
+      margin-top: -0.08em;
+      margin-bottom: calc(6px - 0.24em);
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      background-image:
+        linear-gradient(105deg,
+          transparent 0%,
+          rgba(240,120,36,0.05) 12%,
+          rgba(244,145,52,0.14) 24%,
+          rgba(248,170,70,0.24) 38%,
+          rgba(244,145,52,0.14) 52%,
+          rgba(240,120,36,0.05) 64%,
+          transparent 78%,
+          transparent 100%),
+        linear-gradient(180deg,
+          rgba(232,233,238,0.15) 0%,
+          rgba(232,233,238,0.07) 58%,
+          rgba(232,233,238,0.11) 100%);
+      background-size: 150% 100%, 100% 100%;
+      background-repeat: repeat-x, no-repeat;
+      background-position: 0% 0, 0 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: ghost-sheen 4.5s linear infinite;
+    }
+
+    @keyframes ghost-sheen {
+      from { background-position: 0% 0, 0 0; }
+      to   { background-position: -300% 0, 0 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-ghost {
+        animation: none;
+      }
     }
 
     .hero-label {
@@ -203,11 +247,12 @@
     }
 
     .hero-sub {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.25em;
+      font-family: "Mulish", sans-serif;
+      font-size: clamp(12px, 1.1vw, 14px);
+      font-weight: 800;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--gold);
+      color: #f2962a;
     }
 
     .hero-desc {
@@ -254,8 +299,8 @@
     }
 
     .hero-logo img {
-      width: clamp(140px, 25vw, 600px);
-      height: clamp(140px, 25vw, 600px);
+      width: clamp(154px, 27.5vw, 660px);
+      height: clamp(154px, 27.5vw, 660px);
       object-fit: contain;
       filter: drop-shadow(0 0 40px rgba(240,168,32,0.18));
     }
@@ -1095,16 +1140,31 @@
       }
 
       .hero-logo img {
-        width: 110px;
-        height: 110px;
+        width: 121px;
+        height: 121px;
       }
 
       .hero-title {
         font-size: clamp(44px, 14vw, 72px);
       }
 
+      .hero-ghost {
+        font-size: 17vw;
+        margin-left: 0;
+      }
+
+      .hero-sub {
+        font-size: 11px;
+      }
+
       .hero-desc {
         font-size: 13px;
+      }
+
+      .games-heading span {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        padding: 0 20px;
       }
 
       .gs-stage {
@@ -1334,9 +1394,7 @@
 
       <div class="hero-text">
 
-        <h1 class="hero-title">Parcyval</h1>
-
-        <p class="hero-label"></p>
+        <h1 class="hero-ghost">Parcyval</h1>
 
         <p class="hero-sub">German Indie Game Studio</p>
 
