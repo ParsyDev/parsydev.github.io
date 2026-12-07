@@ -1123,18 +1123,20 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 0 24px;
-        gap: 20px;
+        padding: 0 28px;
+        gap: 28px;
       }
 
       .hero-text {
+        width: 100%;
         align-items: center;
         text-align: center;
+        gap: 12px;
       }
 
       .hero-desc {
         text-align: center;
-        max-width: 260px;
+        max-width: 300px;
         margin-inline: auto;
         text-wrap: balance;
       }
@@ -1157,8 +1159,9 @@
         font-size: clamp(44px, 14vw, 72px);
       }
 
+      /* fallback size; the script below fits it exactly to the screen width */
       .hero-ghost {
-        font-size: 17vw;
+        font-size: 14vw;
         margin-left: 0;
       }
 
@@ -1527,6 +1530,23 @@
       nav.appendChild(a);
 
     });
+
+    // On phones, size the hero title so it fills the column with side padding, never edge to edge
+    const heroGhost = document.querySelector(".hero-ghost");
+
+    function fitHeroGhost() {
+      if (!heroGhost) return;
+      heroGhost.style.fontSize = "";
+      if (window.innerWidth > 768) return;
+      heroGhost.style.fontSize = "100px";
+      const avail = heroGhost.parentElement.clientWidth;
+      const w = heroGhost.getBoundingClientRect().width;
+      heroGhost.style.fontSize = Math.floor(100 * avail / w) + "px";
+    }
+
+    fitHeroGhost();
+    if (document.fonts) document.fonts.ready.then(fitHeroGhost);
+    window.addEventListener("resize", fitHeroGhost);
 
     const games = [
 
