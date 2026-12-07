@@ -195,7 +195,7 @@
       white-space: nowrap;
       font-family: "Mulish", sans-serif;
       font-weight: 1000;
-      font-size: clamp(96px, 14vw, 190px);
+      font-size: clamp(96px, 14vw, 177px);
       letter-spacing: 0;
       line-height: 0.92;
       width: max-content;
@@ -246,13 +246,14 @@
       letter-spacing: 0.04em;
     }
 
+    /* same style family as the big title: heavy weight, tight tracking, normal case */
     .hero-sub {
       font-family: "Mulish", sans-serif;
-      font-size: clamp(12px, 1.1vw, 16px);
-      font-weight: 800;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: #ffffffb7;
+      font-size: clamp(20px, 2.2vw, 32px);
+      font-weight: 1000;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: #fff;
     }
 
     .hero-desc {
@@ -267,25 +268,35 @@
     .hero-cta {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin-top: 16px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 900;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--light);
+      background: transparent;
+      border: 1px solid rgba(232,233,238,0.3);
       text-decoration: none;
-      border: 1px solid rgba(232,233,238,0.35);
-      padding: 12px 28px;
+      padding: 14px 26px;
       width: fit-content;
       transition: var(--t);
+    }
+
+    .hero-cta svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s ease-in-out;
     }
 
     .hero-cta:hover {
       background: var(--orange);
       border-color: var(--orange);
       color: var(--navy);
-      transform: scale(1.04);
+    }
+
+    .hero-cta:hover svg {
+      transform: translateX(4px);
     }
 
     .hero-logo {
@@ -351,7 +362,7 @@
     .games-heading h2 {
       font-family: "Mulish", sans-serif;
       font-weight: 1000;
-      font-size: clamp(40px, 6vw, 100px);
+      font-size: clamp(36px, 5.4vw, 90px);
       letter-spacing: -0.02em;
       color: var(--light);
       line-height: 1;
@@ -622,7 +633,7 @@
     .about-heading h2 {
       font-family: "Mulish", sans-serif;
       font-weight: 1000;
-      font-size: clamp(40px, 6vw, 77px);
+      font-size: clamp(36px, 5.4vw, 69px);
       letter-spacing: -0.02em;
       color: var(--light);
       line-height: 1;
@@ -891,7 +902,7 @@
     .team-heading h2 {
       font-family: "Mulish", sans-serif;
       font-weight: 1000;
-      font-size: clamp(33px, 4vw, 66px);
+      font-size: clamp(30px, 3.6vw, 59px);
       letter-spacing: -0.02em;
       color: var(--light);
     }
@@ -902,16 +913,16 @@
     }
 
     .member {
-      max-width: 800px;
-      margin: 0 auto 28px;
-      background: rgba(255,255,255,0.015);
-      border: 1px solid rgba(138,143,168,0.18);
-      box-shadow: 0 30px 60px -20px rgba(0,0,0,0.5);
+      max-width: 640px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: stretch;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(138,143,168,0.14);
     }
 
     .member__row {
-      display: flex;
-      align-items: stretch;
+      display: contents;
     }
 
     .member__body {
@@ -919,70 +930,56 @@
       min-width: 0;
       display: flex;
       align-items: center;
-      gap: 28px;
-      padding: 28px 36px;
+      gap: 20px;
+      padding: 18px 22px;
     }
 
     .member__body img {
-      width: 96px;
-      height: 96px;
+      width: 64px;
+      height: 64px;
       flex-shrink: 0;
       object-fit: cover;
       border-radius: 50%;
-      border: 1px solid rgba(232,233,238,0.18);
       display: block;
     }
 
-    /* job title sits above the name as a small label */
     .member__text {
       min-width: 0;
-      display: flex;
-      flex-direction: column-reverse;
-      gap: 10px;
     }
 
     .member__name {
       font-family: "Mulish", sans-serif;
-      font-weight: 1000;
-      font-size: clamp(28px, 3.2vw, 40px);
-      letter-spacing: -0.02em;
-      line-height: 1;
+      font-weight: 900;
+      font-size: 22px;
+      line-height: 1.1;
       color: var(--light);
+      margin-bottom: 4px;
     }
 
     .member__role {
-      font-family: "JetBrains Mono", monospace;
+      font-family: "Mulish", sans-serif;
       font-weight: 600;
-      font-size: 11.5px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      opacity: 0.85;
+      font-size: 13px;
     }
 
     .member__link {
       flex-shrink: 0;
-      width: 110px;
+      width: 72px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #e0262c;
       color: #fff;
-      border-left: 1px solid rgba(138,143,168,0.18);
       transition: var(--t);
     }
 
     .member__link svg {
-      width: 30px;
-      height: 30px;
-      transition: transform 0.2s ease-in-out;
+      width: 22px;
+      height: 22px;
     }
 
     .member__link:hover {
       background: #f23a40;
-    }
-
-    .member__link:hover svg {
-      transform: scale(1.15) rotate(-8deg);
     }
 
     footer {
@@ -994,7 +991,7 @@
     footer h2 {
       font-family: "Mulish", sans-serif;
       font-weight: 1000;
-      font-size: clamp(24px, 3vw, 36px);
+      font-size: clamp(22px, 2.7vw, 32px);
       letter-spacing: 0.08em;
       color: var(--light);
       margin-bottom: 32px;
@@ -1105,6 +1102,15 @@
       font-size: 13px;
     }
 
+    /* white headings in uppercase */
+    .hero-sub,
+    .games-heading h2,
+    .about-heading h2,
+    .team-heading h2,
+    footer h2 {
+      text-transform: uppercase;
+    }
+
     @media (max-width: 768px) {
 
       nav {
@@ -1157,11 +1163,11 @@
       }
 
       .hero-sub {
-        font-size: 11px;
+        font-size: 19px;
       }
 
       .hero-desc {
-        font-size: 13px;
+        font-size: 14px;
       }
 
       .games-heading span {
@@ -1249,22 +1255,17 @@
       }
 
       .member__body {
-        gap: 16px;
-        padding: 20px 18px;
+        gap: 14px;
+        padding: 14px 16px;
       }
 
       .member__body img {
-        width: 64px;
-        height: 64px;
+        width: 52px;
+        height: 52px;
       }
 
       .member__link {
-        width: 72px;
-      }
-
-      .member__link svg {
-        width: 24px;
-        height: 24px;
+        width: 60px;
       }
 
       .footer-buttons {
@@ -1406,13 +1407,12 @@
 
       <div class="hero-text">
 
-        <h1 class="hero-ghost">Parcyval</h1>
+        <h1 class="hero-ghost">PARCYVAL</h1>
 
-        <p class="hero-sub">German Indie Game Studio</p>
+        <p class="hero-sub">Indie Game Studio</p>
 
-        <p class="hero-desc">We build games nobody made yet, but people always wanted</p>
+        <p class="hero-desc">We build games nobody made yet, but people always wanted <em>- based in Germany</em></p>
 
-        <a href="#games" class="hero-cta">See Our Games</a>
 
       </div>
 
@@ -2008,10 +2008,6 @@
 
       <div class="member">
 
-        <div class="diff-panel__tab">
-          <span class="diff-panel__filename">parsy.profile</span>
-          <span class="diff-panel__lang">founder</span>
-        </div>
 
         <div class="member__row">
 
@@ -2036,10 +2032,6 @@
 
       <div class="member">
 
-        <div class="diff-panel__tab">
-          <span class="diff-panel__filename">khalil.profile</span>
-          <span class="diff-panel__lang">music</span>
-        </div>
 
         <div class="member__row">
 
