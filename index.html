@@ -309,6 +309,36 @@
       margin-right: 6vw;
     }
 
+    /* little popup when hovering the logo */
+    .hero-logo {
+      position: relative;
+    }
+
+    .hero-logo::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      transform: translate(-50%, 6px);
+      white-space: nowrap;
+      padding: 9px 14px;
+      font-family: "Mulish", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--light);
+      background: rgba(10,12,30,0.95);
+      border: 1px solid rgba(138,143,168,0.25);
+      box-shadow: 0 10px 24px -8px rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .hero-logo:hover::after {
+      opacity: 1;
+      transform: translate(-50%, -4px);
+    }
+
     .hero-logo img {
       width: clamp(170px, 31vw, 740px);
       height: clamp(170px, 31vw, 740px);
@@ -1456,7 +1486,7 @@
 
       </div>
 
-      <div class="hero-logo">
+      <div class="hero-logo" data-tip="this is not ai, it&#39;s just poorly edited">
 
         <img src="icon_t.png" alt="Parcyval Logo">
 
@@ -2118,7 +2148,7 @@
             </div>
           </div>
 
-          <a class="member__link" href="https://discord.com/users/452486308913479683" target="_blank" aria-label="Khalil's Discord">
+          <a class="member__link" href="https://k4benkaddour.wixsite.com/site-simple/blank-1" target="_blank" aria-label="Khalil's website">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
               <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
