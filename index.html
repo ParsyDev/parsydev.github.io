@@ -9,7 +9,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <link rel="icon" type="image/x-icon" href="icon.png">
+  <link rel="icon" type="image/x-icon" href="icon-64.png">
 
   <title>Parcyval Studios</title>
 
@@ -154,17 +154,17 @@
     }
 
     nav a.nav-cta {
-      border: 1px solid var(--mid);
+      border: 1px solid rgba(232,233,238,0.3);
       padding: 9px 24px;
       color: var(--light);
       font-weight: 900;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
 
     nav a.nav-cta:hover {
       background: var(--orange);
       border-color: var(--orange);
       color: var(--navy);
-      transform: scale(1.05);
     }
 
     .hero-body {
@@ -263,40 +263,6 @@
       line-height: 1.65;
       max-width: 380px;
       margin-top: 8px;
-    }
-
-    .hero-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 16px;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--light);
-      background: transparent;
-      border: 1px solid rgba(232,233,238,0.3);
-      text-decoration: none;
-      padding: 14px 26px;
-      width: fit-content;
-      transition: var(--t);
-    }
-
-    .hero-cta svg {
-      width: 16px;
-      height: 16px;
-      transition: transform 0.2s ease-in-out;
-    }
-
-    .hero-cta:hover {
-      background: var(--orange);
-      border-color: var(--orange);
-      color: var(--navy);
-    }
-
-    .hero-cta:hover svg {
-      transform: translateX(4px);
     }
 
     .hero-logo {
@@ -527,6 +493,9 @@
       font-weight: 500;
       color: #555a78;
       line-height: 1.55;
+      max-width: 92%;
+      margin: 0 auto;
+      text-wrap: balance;
       opacity: 0;
       transform: translateY(6px);
       transition: opacity 0.3s ease 0.05s, transform 0.3s ease 0.05s;
@@ -567,27 +536,30 @@
     .gs-card__cta:hover {
       background: var(--orange);
       border-color: var(--orange);
-      color: #fff;
+      color: var(--navy);
     }
 
     .gs-btn {
       flex-shrink: 0;
       width: 48px;
       height: 48px;
-      border: 1px solid rgba(138,143,168,0.35);
+      border: 1px solid rgba(232,233,238,0.3);
       background: transparent;
-      color: var(--mid);
+      color: var(--light);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: var(--t);
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
       margin: 0 18px;
+      position: relative;
+      z-index: 2; /* above the grain overlay, so the orange matches the Steam button */
     }
 
     .gs-btn:hover {
+      background: var(--orange);
       border-color: var(--orange);
-      color: var(--orange);
+      color: var(--navy);
     }
 
     .gs-btn svg {
@@ -1077,23 +1049,24 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      border: 1px solid rgba(138,143,168,0.35);
-      color: var(--mid);
+      border: 1px solid rgba(232,233,238,0.3);
+      color: var(--light);
       font-family: "Mulish", sans-serif;
-      font-weight: 700;
+      font-weight: 900;
       font-size: 11px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       padding: 10px 20px;
       text-decoration: none;
-      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
       position: relative;
+      z-index: 2; /* above the grain overlay, so the orange matches the Steam button */
     }
 
     .footer-buttons a:hover {
+      background: var(--orange);
       border-color: var(--orange);
-      color: var(--light);
-      background: rgba(240,112,32,0.08);
+      color: var(--navy);
     }
 
     .footer-buttons a img {
@@ -1208,9 +1181,6 @@
         text-wrap: balance;
       }
 
-      .hero-cta {
-        align-self: center;
-      }
 
       .hero-logo {
         margin-right: 0;
@@ -1457,7 +1427,23 @@
 
     }
 
-    loadLatestFullVideo();
+    // Only look up and embed the latest devlog once someone actually hovers the YouTube button.
+    // Saves every visitor the YouTube player download and saves API quota.
+    document.addEventListener("DOMContentLoaded", () => {
+      const btn = document.querySelector(".youtube-btn");
+      if (!btn) return;
+
+      let started = false;
+      const start = () => {
+        if (started) return;
+        started = true;
+        loadLatestFullVideo();
+      };
+
+      btn.addEventListener("mouseenter", start);
+      btn.addEventListener("focus", start);
+      btn.addEventListener("touchstart", start, { passive: true });
+    });
 
   </script>
 
@@ -1488,7 +1474,7 @@
 
       <div class="hero-logo" data-tip="this is not ai, it&#39;s just poorly edited">
 
-        <img src="icon_t.png" alt="Parcyval Logo">
+        <img src="icon_t.webp" alt="Parcyval Logo" width="800" height="800" fetchpriority="high" decoding="async">
 
       </div>
 
@@ -1608,7 +1594,7 @@
 
       if (window.innerWidth <= 768) {
         heroGhost.style.fontSize = "100px";
-        const avail = heroGhost.parentElement.clientWidth;
+        const avail = heroGhost.parentElement.clientWidth - 32;  // extra 16px clear on each side
         const w = heroGhost.getBoundingClientRect().width;
         heroGhost.style.fontSize = Math.floor(100 * avail / w) + "px";
         return;
@@ -1638,7 +1624,7 @@
       {
         title: "Descending Empires",
         desc: "A multiplayer RTS blending in-depth mechanics with fast-paced skirmish matches. Manage an empire in large-scale online battles.",
-        img: "descending_empires.png",
+        img: "descending_empires.webp",
         href: "descending_empires.html",
         tag: "RTS · Multiplayer",
         collab: false
@@ -1647,7 +1633,7 @@
       {
         title: "TYPE",
         desc: "A typing game where the player has to defend themselves by typing the name of approaching threats. On Steam now.",
-        img: "type.png",
+        img: "type.webp",
         href: "https://store.steampowered.com/app/3884500",
         tag: "Typing · Action · On Steam",
         collab: false
@@ -1656,7 +1642,7 @@
       {
         title: "VARIENT",
         desc: "A prototype of a movement shooter with hundreds of unique guns / styles and fast movement.",
-        img: "varient.png",
+        img: "varient.webp",
         href: "movement_shooter.html",
         tag: "Shooter · Prototype",
         collab: false
@@ -1665,7 +1651,7 @@
         {
         title: "Anarchy Chess",
         desc: "A chaotic roguelike pvp chess game",
-        img: "none.png",
+        img: "none.webp",
         href: "anarchy_chess.html",
         tag: "Chess · Prototype",
         collab: false
@@ -1674,7 +1660,7 @@
       {
         title: "Friedbert",
         desc: "Singleplayer - a story game about a toaster army taking over the world. Yes, really.",
-        img: "friedbert.png",
+        img: "friedbert.webp",
         href: "friedbert.html",
         tag: "Slasher · Story",
         collab: false
@@ -1683,7 +1669,7 @@
       {
         title: "The Bank",
         desc: "A finance MMO with the goal to compete in a virtual economy",
-        img: "bank_logo.png",
+        img: "bank_logo.webp",
         href: "https://store.steampowered.com/app/4676940",
         tag: "MMO · Economy · On Steam",
         collab: false
@@ -1692,7 +1678,7 @@
       {
         title: "Parsona",
         desc: "A tiny social media platform, free of the toxic and addictive parts other platforms force onto their users.",
-        img: "creator_hub_icon.png",
+        img: "creator_hub_icon.webp",
         href: "/parsona/",
         tag: "Social Platform",
         collab: false
@@ -1701,7 +1687,7 @@
       {
         title: "Spellloom",
         desc: "A roguelike bullet-hell dungeon crawler with deep spell-building and a lot of chaos.",
-        img: "spellloom.jpg",
+        img: "spellloom.webp",
         href: "https://store.steampowered.com/app/3587900/spellloom/",
         tag: "Roguelike · Bullet-Hell · On Steam",
         collab: true
@@ -2117,7 +2103,7 @@
         <div class="member__row">
 
           <div class="member__body">
-            <img src="marian.png" alt="Parsy">
+            <img src="marian.webp" alt="Parsy" loading="lazy" decoding="async">
             <div class="member__text">
               <h3 class="member__name">Parsy</h3>
               <p class="member__role" style="color: #b7791f;">Founder · Game Design</p>
@@ -2141,7 +2127,7 @@
         <div class="member__row">
 
           <div class="member__body">
-            <img src="khalil.jpg" alt="Khalil">
+            <img src="khalil.jpg" alt="Khalil" loading="lazy" decoding="async">
             <div class="member__text">
               <h3 class="member__name">Khalil</h3>
               <p class="member__role" style="color: #0b7fb8;">Music Composer</p>
@@ -2236,7 +2222,7 @@
 
       <a href="/parsona/" target="_blank">
 
-        <img src="creator_hub_icon.png" alt="Parsona">
+        <img src="creator_hub_icon.webp" alt="Parsona" loading="lazy" decoding="async">
 
         Parsona
 
@@ -2244,7 +2230,7 @@
 
       <a href="imprint.html">
 
-        <img src="imprint_icon.png" alt="Imprint">
+        <img src="imprint_icon.png" alt="Imprint" loading="lazy" decoding="async">
 
         Imprint
 
