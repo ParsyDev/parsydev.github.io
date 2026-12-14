@@ -84,6 +84,7 @@
       width: 100vw;
       height: 100vh;
       min-height: 600px;
+      padding-top: 80px; /* room for the fixed nav */
       display: flex;
       flex-direction: column;
       overflow: visible;
@@ -111,60 +112,58 @@
       z-index: 9999;
     }
 
+    /* stays at the top middle while scrolling */
     nav {
-      position: relative;
-      z-index: 10;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      padding: 32px 60px;
+      justify-content: center;
+      padding: 24px 20px;
       gap: 32px;
-      flex-wrap: wrap;
+      transition: background 0.2s, padding 0.2s;
+    }
+
+    /* backdrop once the page is scrolled, so the links stay readable over the content */
+    nav.is-scrolled {
+      padding: 16px 20px;
+      background: rgba(14,17,40,0.92);
     }
 
     nav a {
       font-family: "Mulish", sans-serif;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
       letter-spacing: 0.1em;
       text-transform: uppercase;
+      text-align: center;
       color: var(--mid);
       text-decoration: none;
-      transition: var(--t);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      padding: 6px 0;
+      transition: color 0.2s;
     }
 
-    nav a img.favicon {
-      width: 14px;
-      height: 14px;
-      object-fit: contain;
-      opacity: 0.7;
-      border-radius: 2px;
+    /* invisible bold copy reserves the width, so nothing shifts when a link turns bold */
+    nav a::after {
+      content: attr(data-label);
+      display: block;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      font-weight: 900;
     }
 
-    nav a:not(.nav-cta):hover {
+    nav a:hover,
+    nav a.is-active {
       font-weight: 900;
       color: var(--light);
     }
 
-    nav a:not(.nav-cta):hover img.favicon {
-      opacity: 1;
-    }
-
-    nav a.nav-cta {
-      border: 1px solid rgba(232,233,238,0.3);
-      padding: 9px 24px;
-      color: var(--light);
-      font-weight: 900;
-      transition: background 0.2s, border-color 0.2s, color 0.2s;
-    }
-
-    nav a.nav-cta:hover {
-      background: var(--orange);
-      border-color: var(--orange);
-      color: var(--navy);
+    nav a.is-active {
+      color: var(--gold);
     }
 
     .hero-body {
@@ -208,17 +207,17 @@
       background-image:
         linear-gradient(105deg,
           transparent 0%,
-          rgba(240,120,36,0.05) 12%,
-          rgba(244,145,52,0.14) 24%,
-          rgba(248,170,70,0.24) 38%,
-          rgba(244,145,52,0.14) 52%,
-          rgba(240,120,36,0.05) 64%,
+          rgba(240,120,36,0.08) 12%,
+          rgba(244,145,52,0.20) 24%,
+          rgba(248,170,70,0.33) 38%,
+          rgba(244,145,52,0.20) 52%,
+          rgba(240,120,36,0.08) 64%,
           transparent 78%,
           transparent 100%),
         linear-gradient(180deg,
-          rgba(232,233,238,0.15) 0%,
-          rgba(232,233,238,0.07) 58%,
-          rgba(232,233,238,0.11) 100%);
+          rgba(232,233,238,0.24) 0%,
+          rgba(232,233,238,0.14) 58%,
+          rgba(232,233,238,0.19) 100%);
       background-size: 150% 100%, 100% 100%;
       background-repeat: repeat-x, no-repeat;
       background-position: 0% 0, 0 0;
@@ -1168,17 +1167,16 @@
 
     @media (max-width: 768px) {
 
-      nav {
-        padding: 24px 20px;
-        gap: 18px;
-        justify-content: center;
+      .header {
+        padding-top: 0;
       }
 
       .hero-body {
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        padding: 0 28px;
+        justify-content: flex-start;
+        /* top gap grows with the screen: 35% of the free height, so it sits a bit above center */
+        padding: max(72px, calc((100vh - 375px) * 0.35)) 28px 0;
         gap: 28px;
       }
 
@@ -1215,6 +1213,12 @@
       .hero-ghost {
         font-size: 14vw;
         margin-left: 0;
+      }
+
+      /* start the diagonal lines below the hero text (they sit at the top inline, hence !important) */
+      #stripes {
+        top: 56vmax !important;
+        height: calc(100% - 56vmax) !important;
       }
 
       .hero-sub {
@@ -1563,45 +1567,45 @@
 
     const navLinks = [
 
-      { label: "Games", href: "#games", domain: null, cta: false },
-      { label: "About", href: "#about", domain: null, cta: false },
-      { label: "Steam", href: "https://store.steampowered.com/developer/Parcyval", domain: "store.steampowered.com", cta: true },
+      { label: "Home", href: "#top" },
+      { label: "Games", href: "#games" },
+      { label: "About", href: "#about" },
 
     ];
 
     const nav = document.getElementById("site-nav");
 
-    navLinks.forEach(({ label, href, domain, cta }) => {
+    navLinks.forEach(({ label, href }) => {
 
       const a = document.createElement("a");
 
       a.href = href;
-
-      if (href.startsWith("http")) {
-        a.target = "_blank";
-      }
-
-      if (cta) {
-        a.classList.add("nav-cta");
-      }
-
-      if (domain) {
-
-        const img = document.createElement("img");
-
-        img.classList.add("favicon");
-        img.alt = "";
-        img.src = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
-
-        a.appendChild(img);
-
-      }
-
-      a.appendChild(document.createTextNode(label));
+      a.dataset.label = label;
+      a.textContent = label;
 
       nav.appendChild(a);
 
     });
+
+    // Highlight the section you are in; Home while you are at the top
+    function updateNav() {
+      let current = "#top";
+
+      navLinks.forEach(({ href }) => {
+        const section = document.getElementById(href.slice(1));
+        if (section && section.getBoundingClientRect().top <= window.innerHeight * 0.4) current = href;
+      });
+
+      nav.classList.toggle("is-scrolled", window.scrollY > 20);
+      nav.querySelectorAll("a").forEach((a) => {
+        a.classList.toggle("is-active", a.getAttribute("href") === current);
+      });
+    }
+
+    updateNav();
+    window.addEventListener("scroll", updateNav, { passive: true });
+    window.addEventListener("resize", updateNav);
+    window.addEventListener("load", updateNav);
 
     // On phones, size the hero title so it fills the column with side padding, never edge to edge
     const heroGhost = document.querySelector(".hero-ghost");
