@@ -527,6 +527,8 @@
       line-height: 1.05;
       letter-spacing: -0.02em;
       margin-bottom: 12px;
+      white-space: nowrap; /* one line; the script shrinks it if it is wider than the text column */
+      max-width: 100%;
     }
 
     .gs-card__desc {
@@ -1867,6 +1869,26 @@
       stage.appendChild(a);
 
     });
+
+    // Shrink a card title when it is wider than the card's text column (long names like Descending Empires)
+    function fitCardTitles() {
+      stage.querySelectorAll('.gs-card__title').forEach((title) => {
+        title.style.fontSize = '';
+        const info = title.parentElement;
+        const cs = getComputedStyle(info);
+        // same width the description may use (92% of the text column)
+        const avail = (info.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * 0.92;
+        const w = title.scrollWidth;
+        if (avail > 0 && w > avail) {
+          const size = parseFloat(getComputedStyle(title).fontSize);
+          title.style.fontSize = Math.floor(size * avail / w * 10) / 10 + 'px';
+        }
+      });
+    }
+
+    fitCardTitles();
+    if (document.fonts) document.fonts.ready.then(fitCardTitles);
+    window.addEventListener('resize', fitCardTitles);
 
     for (let i = 0; i < N; i++) {
 
