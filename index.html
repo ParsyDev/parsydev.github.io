@@ -237,6 +237,43 @@
       }
     }
 
+    /* ---- water under the big title: mirrored reflection + falling drops with ripples ---- */
+    .hero-water {
+      position: relative;
+      isolation: isolate;
+      /* distance from the top of the title box to the bottom of the letters (the water line) */
+      --waterline: 0.92em;
+    }
+
+    .hero-ghost--reflection {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      pointer-events: none;
+      margin-bottom: 0;
+      transform-origin: 0 var(--waterline);
+      transform: translateY(0.03em) scaleY(-0.55);
+      opacity: 0.75;
+      /* local coords (before the flip): letter bottoms stay visible, letter tops fade out */
+      -webkit-mask-image: linear-gradient(to bottom, transparent 12%, rgba(0,0,0,0.35) 50%, #000 74%);
+      mask-image: linear-gradient(to bottom, transparent 12%, rgba(0,0,0,0.35) 50%, #000 74%);
+      filter: url(#water-wobble);
+    }
+
+    .hero-water__defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-ghost--reflection {
+        filter: none;
+      }
+    }
+
     .hero-label {
       font-family: "DM Serif Display", serif;
       font-style: italic;
@@ -255,19 +292,6 @@
       color: #fff;
       position: relative;
       width: fit-content;
-      isolation: isolate;
-    }
-
-    /* line behind the text, same color as the page stripes, 55% as tall as the letters */
-    .hero-sub::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      left: -60px; /* starts at the screen edge */
-      right: -0.6em;
-      top: 0.331em;
-      height: 0.388em;
-      background: #242b56;
     }
 
     .hero-desc {
@@ -381,11 +405,12 @@
     .games-heading span,
     .about-heading span,
     .team-heading span {
+      /* same text style as the hero description */
       font-family: "Mulish", sans-serif;
-      font-size: clamp(11px, 1.5vw, 13px);
+      font-size: clamp(13px, 1.4vw, 16px);
+      font-weight: 500;
       color: var(--mid);
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
+      line-height: 1.65;
       display: block;
       margin-top: 25px;
     }
@@ -1225,8 +1250,9 @@
         font-size: 21px;
       }
 
-      .hero-sub::before {
-        left: -0.6em;
+      /* no water on phones */
+      .hero-ghost--reflection {
+        display: none;
       }
 
       .hero-desc {
@@ -1234,8 +1260,7 @@
       }
 
       .games-heading span {
-        font-size: 10px;
-        letter-spacing: 0.1em;
+        font-size: 14px;
         padding: 0 20px;
       }
 
@@ -1486,7 +1511,18 @@
 
       <div class="hero-text">
 
-        <h1 class="hero-ghost">PARCYVAL</h1>
+        <div class="hero-water">
+          <h1 class="hero-ghost">PARCYVAL</h1>
+          <div class="hero-ghost hero-ghost--reflection" aria-hidden="true">PARCYVAL</div>
+          <svg class="hero-water__defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <filter id="water-wobble" x="-5%" y="-20%" width="110%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.006 0.09" numOctaves="1" seed="3" result="noise">
+                <animate attributeName="baseFrequency" dur="9s" values="0.006 0.09;0.009 0.11;0.006 0.09" repeatCount="indefinite" />
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </svg>
+        </div>
 
         <p class="hero-sub">Indie Game Studio</p>
 
@@ -1527,7 +1563,7 @@
 
       <h2>Our Games</h2>
 
-      <span>7 projects · built from community feedback</span>
+      <span>7 projects · Built from community feedback</span>
 
     </div>
 
@@ -1617,7 +1653,7 @@
 
       if (window.innerWidth <= 768) {
         heroGhost.style.fontSize = "100px";
-        const avail = heroGhost.parentElement.clientWidth - 32;  // extra 16px clear on each side
+        const avail = heroGhost.closest(".hero-text").clientWidth - 32;  // extra 16px clear on each side
         const w = heroGhost.getBoundingClientRect().width;
         heroGhost.style.fontSize = Math.floor(100 * avail / w) + "px";
         return;
@@ -1638,9 +1674,18 @@
       }
     }
 
-    fitHeroGhost();
-    if (document.fonts) document.fonts.ready.then(fitHeroGhost);
-    window.addEventListener("resize", fitHeroGhost);
+    // the water reflection under the title copies whatever size the title ended up with
+    const heroReflection = document.querySelector(".hero-ghost--reflection");
+
+    function fitHeroTitle() {
+      fitHeroGhost();
+      if (heroGhost && heroReflection) heroReflection.style.fontSize = heroGhost.style.fontSize;
+    }
+
+    fitHeroTitle();
+    if (document.fonts) document.fonts.ready.then(fitHeroTitle);
+    window.addEventListener("resize", fitHeroTitle);
+
 
     const games = [
 
@@ -1674,7 +1719,7 @@
         {
         title: "Anarchy Chess",
         desc: "A chaotic roguelike pvp chess game",
-        img: "none.webp",
+        img: "anarchyChess.png",
         href: "anarchy_chess.html",
         tag: "Chess · Prototype",
         collab: false
@@ -1923,7 +1968,7 @@
 
       <h2>About Us</h2>
 
-      <span>here's some info about us</span>
+      <span>Here's some info about us</span>
 
     </div>
 
@@ -2114,7 +2159,7 @@
 
       <h2>The Team</h2>
 
-      <span>every team member:</span>
+      <span>Every team member</span>
 
     </div>
 
