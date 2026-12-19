@@ -186,6 +186,9 @@
 
     .hero-text {
       position: relative;
+      /* lets the text column shrink, so the logo is never pushed off the screen;
+         the title is then scaled down by fitHeroGhost() to fit next to the logo */
+      min-width: 0;
     }
 
     .hero-ghost {
@@ -402,6 +405,14 @@
       line-height: 1;
     }
 
+    /* the big headings leave empty space under their capitals that grows with their size;
+       pull it back so the label below sits as close as the hero description does under "Indie Game Studio" */
+    .games-heading h2,
+    .about-heading h2,
+    .team-heading h2 {
+      margin-bottom: -0.2em;
+    }
+
     .games-heading span,
     .about-heading span,
     .team-heading span {
@@ -412,7 +423,7 @@
       color: var(--mid);
       line-height: 1.65;
       display: block;
-      margin-top: 25px;
+      margin-top: 29px; /* matches the gap under "Indie Game Studio" (22px + its own 7px under the capitals) */
     }
 
     .gs-wrap {
@@ -966,10 +977,10 @@
       margin: 0 auto 36px;
       display: flex;
       align-items: stretch;
-      /* paper texture tinted 50% with the warm paper color */
+      /* paper texture tinted with a darker, warm paper color so it is not so bright on the dark page */
       background:
-        linear-gradient(rgba(239,232,218,0.5), rgba(239,232,218,0.5)),
-        #f3f5f8 url("paper.jpg") center / cover no-repeat;
+        linear-gradient(rgba(196,188,172,0.6), rgba(196,188,172,0.6)),
+        #d9dbe0 url("paper.jpg") center / cover no-repeat;
       box-shadow:
         0 1px 2px rgba(0,0,0,0.25),
         0 14px 24px -10px rgba(0,0,0,0.65);
@@ -1042,7 +1053,7 @@
 
     .member__role {
       font-family: "Mulish", sans-serif;
-      font-weight: 600;
+      font-weight: 660; /* 10% heavier than the original 600 */
       font-size: 13px;
     }
 
@@ -1121,30 +1132,30 @@
       opacity: 0.7;
     }
 
-    /* desktop: the buttons stand on the bottom edge of the page like tabs */
-    @media (min-width: 769px) {
+    /* wide screens: the buttons stand on the bottom edge of the page like tabs.
+       Only from 1100px, where all of them fit in one row; narrower screens keep the normal wrapped buttons */
+    @media (min-width: 1100px) {
       footer {
         padding-bottom: 0;
       }
 
       .footer-buttons {
         align-items: flex-end;
+        flex-wrap: nowrap;
+        min-height: 80px; /* room for a hovered tab, so the page height does not jump */
       }
 
+      /* taller tabs (same width) */
       .footer-buttons a {
         border-bottom: none;
-        padding: 12px 22px 14px;
+        padding: 22px 22px 24px;
+        transition: background 0.2s, border-color 0.2s, color 0.2s, padding-bottom 0.2s ease;
       }
 
-      /* thin full-width strip under the tabs, same color as the scrolled nav bar */
-      footer::after {
-        content: "";
-        display: block;
-        height: 14px;
-        margin: 0 -20px; /* cancel the footer's side padding so it runs edge to edge */
-        background: var(--navy);
-        position: relative;
-        z-index: 2; /* above the grain overlay, like the tabs */
+      /* on hover the tab grows upwards (its bottom stays on the page edge);
+         the extra height goes under the label, so the label rises with the top of the tab */
+      .footer-buttons a:hover {
+        padding-bottom: 34px;
       }
     }
 
@@ -2284,13 +2295,6 @@
     footer {
       padding-top: 0;
       background: linear-gradient(var(--navy), rgba(0,0,0,0.6));
-    }
-
-    /* desktop: the dark fade stops above the navy bar under the tabs, so the bar stands out */
-    @media (min-width: 769px) {
-      footer {
-        background: linear-gradient(var(--navy), rgba(0,0,0,0.6)) top / 100% calc(100% - 14px) no-repeat;
-      }
     }
 
   </style>
