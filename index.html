@@ -438,10 +438,13 @@
       overflow: hidden;
     }
 
+    /* the card is always built at this one design size and scaled as a whole by scaleCarousel(),
+       so it looks identical on every screen, just bigger or smaller */
     .gs-stage {
       position: relative;
-      width: clamp(320px, 28vw, 480px);
-      height: clamp(520px, 46vw, 780px);
+      flex-shrink: 0;
+      width: 480px;
+      height: 780px;
       perspective: 1400px;
       touch-action: pan-y;
       user-select: none;
@@ -483,7 +486,7 @@
       justify-content: flex-start; /* text starts at the top, the button is pushed to the bottom */
       text-align: center;
       /* sides: 28px plus 5% of the card width each, so the text runs about 10% narrower */
-      padding: clamp(14px, 1.4vw, 22px) calc(28px + 5%) clamp(20px, 2.2vw, 32px);
+      padding: 22px calc(28px + 5%) 32px;
       background: var(--light);
       z-index: 2;
     }
@@ -520,7 +523,7 @@
     }
 
     .gs-card__tag {
-      font-size: clamp(9px, 0.85vw, 13px);
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.22em;
       text-transform: uppercase;
@@ -536,7 +539,7 @@
     .gs-card__title {
       font-family: "Mulish", sans-serif;
       font-weight: 1000;
-      font-size: clamp(14px, 2.8vw, 36px);
+      font-size: 36px;
       color: var(--navy);
       line-height: 1.05;
       letter-spacing: -0.02em;
@@ -546,7 +549,7 @@
     }
 
     .gs-card__desc {
-      font-size: clamp(11px, 1.2vw, 17px);
+      font-size: 17px;
       font-weight: 500;
       color: #555a78;
       line-height: 1.55;
@@ -569,7 +572,7 @@
       justify-content: center;
       gap: 8px;
       margin: auto 0; /* takes a share of the free space above and below, so it follows the text */
-      font-size: clamp(10px, 0.95vw, 14px);
+      font-size: 14px;
       font-weight: 900;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -1311,49 +1314,16 @@
         padding: 0 20px;
       }
 
-      .gs-stage {
-        width: min(58vw, 210px);
-        height: clamp(300px, 105vw, 350px);
+      /* bigger section headings on phones (they bottomed out at 30-36px) */
+      .games-heading h2,
+      .about-heading h2 {
+        font-size: 46px;
       }
 
-      .gs-wrap {
-        padding: 20px 14px;
+      .team-heading h2 {
+        font-size: 42px;
       }
 
-      .gs-btn {
-        width: 32px;
-        height: 32px;
-        margin: 0 6px;
-      }
-
-      .gs-card[data-state="next"] {
-        transform: translateX(52%) translateZ(-160px) scale(0.78);
-      }
-
-      .gs-card[data-state="prev"] {
-        transform: translateX(-52%) translateZ(-160px) scale(0.78);
-      }
-
-      .gs-card__info {
-        padding: 14px 14px 16px;
-      }
-
-      .gs-card__title {
-        font-size: 15px;
-      }
-
-      .gs-card__desc {
-        font-size: 12px;
-      }
-
-      .gs-card__tag {
-        font-size: 9px;
-      }
-
-      .gs-card__cta {
-        margin-top: 14px;
-        padding: 9px 32px;
-      }
 
       #about {
         padding: 80px 24px 60px;
@@ -1900,9 +1870,57 @@
       });
     }
 
-    fitCardTitles();
-    if (document.fonts) document.fonts.ready.then(fitCardTitles);
-    window.addEventListener('resize', fitCardTitles);
+    // The card is built at one design size (480x780) and scaled as a whole, so it looks the same everywhere.
+    // Desktop: only the card scales (28% of the screen width, 320-480px, at most 80% of the window height); the arrows keep their size.
+    // Phones: the whole row (arrow, card, arrow) scales to fit the screen.
+    const gsWrap = stage.closest('.gs-wrap');
+
+    function scaleCarousel() {
+      if (!gsWrap) return;
+      gsWrap.style.zoom = '';
+      gsWrap.style.margin = '';
+      stage.style.zoom = '';
+
+      if (window.innerWidth > 768) {
+        // width-based size (320-480px), but never taller than 80% of the window (short, wide screens)
+        const byWidth = Math.min(480, Math.max(320, window.innerWidth * 0.28));
+        const byHeight = window.innerHeight * 0.8 * (480 / 780);
+        const target = Math.min(byWidth, byHeight);
+        stage.style.zoom = String(target / 480);
+        return;
+      }
+
+      // natural width of the row: arrow, card, arrow (with their margins)
+      let natural = 0;
+      for (const el of gsWrap.children) {
+        const cs = getComputedStyle(el);
+        natural += el.offsetWidth + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight);
+      }
+      const sidePad = 24;  // always keep at least this much space to the screen edges
+      const parent = gsWrap.parentElement;
+      const pcs = getComputedStyle(parent);
+      const avail = parent.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight) - sidePad * 2;
+
+      // the card itself: at most ~64% of the screen width (never over 300px) and 60% of its height
+      const card = stage.offsetWidth, cardH = stage.offsetHeight;
+      const targetW = Math.min(window.innerWidth * 0.64, 300);
+      const targetH = window.innerHeight * 0.6;
+
+      const zoom = Math.min(1, avail / natural, targetW / card, targetH / cardH);
+      gsWrap.style.zoom = String(zoom);
+      // inset the carousel from the screen edges, so the side cards are cut off before the edge
+      // (margins are inside the zoom, so divide to get exactly sidePad on screen)
+      gsWrap.style.margin = '0 ' + (sidePad / zoom) + 'px';
+    }
+
+    function layoutCarousel() {
+      scaleCarousel();
+      fitCardTitles();
+    }
+
+    layoutCarousel();
+    if (document.fonts) document.fonts.ready.then(layoutCarousel);
+    window.addEventListener('resize', layoutCarousel);
 
     for (let i = 0; i < N; i++) {
 
