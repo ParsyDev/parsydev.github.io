@@ -410,7 +410,10 @@
     .games-heading h2,
     .about-heading h2,
     .team-heading h2 {
-      margin-bottom: -0.2em;
+      line-height: 1; /* the team heading had none, so it carried extra space */
+      /* with line-height 1, Mulish leaves 0.1225em under the baseline: remove it, so the gap
+         to the label no longer grows when the heading scales with the screen */
+      margin-bottom: -0.1225em;
     }
 
     .games-heading span,
@@ -423,7 +426,7 @@
       color: var(--mid);
       line-height: 1.65;
       display: block;
-      margin-top: 29px; /* matches the gap under "Indie Game Studio" (22px + its own 7px under the capitals) */
+      margin-top: 26px; /* same as under "Indie Game Studio": 22px + the ~4px under its capitals */
     }
 
     .gs-wrap {
