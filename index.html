@@ -466,9 +466,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start; /* text starts at the top, the button is pushed to the bottom */
       text-align: center;
-      padding: 20px 24px;
+      /* sides: 28px plus 5% of the card width each, so the text runs about 10% narrower */
+      padding: clamp(14px, 1.4vw, 22px) calc(28px + 5%) clamp(20px, 2.2vw, 32px);
       background: var(--light);
       z-index: 2;
     }
@@ -505,12 +506,13 @@
     }
 
     .gs-card__tag {
-      font-size: clamp(10px, 0.85vw, 13px);
+      font-size: clamp(9px, 0.85vw, 13px);
       font-weight: 700;
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--orange);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      margin-top: auto; /* free space is split evenly: above the text, between text and button, under the button */
     }
 
     .gs-card__tag.collab {
@@ -520,20 +522,20 @@
     .gs-card__title {
       font-family: "Mulish", sans-serif;
       font-weight: 1000;
-      font-size: clamp(16px, 2.4vw, 30px);
+      font-size: clamp(14px, 2.8vw, 36px);
       color: var(--navy);
       line-height: 1.05;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
     }
 
     .gs-card__desc {
-      font-size: clamp(13px, 1.1vw, 16px);
+      font-size: clamp(11px, 1.2vw, 17px);
       font-weight: 500;
       color: #555a78;
       line-height: 1.55;
       max-width: 92%;
-      margin: 0 auto;
+      margin: 0 auto 16px; /* keeps a gap above the button */
       text-wrap: balance;
       opacity: 0;
       transform: translateY(6px);
@@ -548,15 +550,17 @@
     .gs-card__cta {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      margin-top: 14px;
-      font-size: clamp(10px, 0.85vw, 13px);
+      margin: auto 0; /* takes a share of the free space above and below, so it follows the text */
+      font-size: clamp(10px, 0.95vw, 14px);
       font-weight: 900;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--navy);
       border: 1px solid rgba(14,17,40,0.35);
-      padding: 8px 18px;
+      padding: 11px 48px;
+      min-width: min(240px, 80%);
       opacity: 0;
       transform: translateY(6px);
       transition:
@@ -1115,6 +1119,33 @@
       opacity: 0.7;
     }
 
+    /* desktop: the buttons stand on the bottom edge of the page like tabs */
+    @media (min-width: 769px) {
+      footer {
+        padding-bottom: 0;
+      }
+
+      .footer-buttons {
+        align-items: flex-end;
+      }
+
+      .footer-buttons a {
+        border-bottom: none;
+        padding: 12px 22px 14px;
+      }
+
+      /* thin full-width strip under the tabs, same color as the scrolled nav bar */
+      footer::after {
+        content: "";
+        display: block;
+        height: 14px;
+        margin: 0 -20px; /* cancel the footer's side padding so it runs edge to edge */
+        background: var(--navy);
+        position: relative;
+        z-index: 2; /* above the grain overlay, like the tabs */
+      }
+    }
+
     .youtube-btn {
       position: relative;
     }
@@ -1301,6 +1332,11 @@
 
       .gs-card__tag {
         font-size: 9px;
+      }
+
+      .gs-card__cta {
+        margin-top: 14px;
+        padding: 9px 32px;
       }
 
       #about {
@@ -1563,7 +1599,7 @@
 
       <h2>Our Games</h2>
 
-      <span>7 projects · Built from community feedback</span>
+      <span>All Projects · Built from community feedback</span>
 
     </div>
 
@@ -2226,6 +2262,13 @@
     footer {
       padding-top: 0;
       background: linear-gradient(var(--navy), rgba(0,0,0,0.6));
+    }
+
+    /* desktop: the dark fade stops above the navy bar under the tabs, so the bar stands out */
+    @media (min-width: 769px) {
+      footer {
+        background: linear-gradient(var(--navy), rgba(0,0,0,0.6)) top / 100% calc(100% - 14px) no-repeat;
+      }
     }
 
   </style>
