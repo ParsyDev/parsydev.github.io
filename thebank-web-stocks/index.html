@@ -27,16 +27,15 @@
 
   /* CRT: scanlines + vignette over everything, like the in-game monitor */
   body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
-                radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px),
+                radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.35) 100%); }
 
-  /* In-game browser bar */
-  .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px;
-    padding: 10px 16px; background: #0a0a0a; border-bottom: 1px solid var(--line); }
-  .nav { background: none; border: 0; color: var(--dim); font-size: 22px; line-height: 1; padding: 0 4px; }
-  .nav:disabled { opacity: .35; cursor: default; }
-  .url { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid #3a3a3a; background: #000;
-    color: #cfcfcf; font: 400 13px "Jost", sans-serif; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Account bar: sign-in, name, bank balance */
+  .bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+    max-width: 1280px; margin: 0 auto; padding: 14px 22px 0; }
+  .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 6px 12px;
+    background: #121212; border: 1px solid #262626; color: #cfcfcf; font-size: 14px; }
+  .back:hover { background: #1e1e1e; }
   .bank { display: flex; flex-direction: column; align-items: center; min-width: 128px; padding: 4px 12px;
     background: #1b1b1b; border: 1px solid #333; font-family: "Tinos", serif; text-transform: uppercase; }
   .bank small { font-size: 10px; color: #bdbdbd; letter-spacing: .06em; }
@@ -125,9 +124,8 @@
     .logo { font-size: 42px; }
     .head { gap: 12px; }
     .search { flex: 1; width: auto; }
-    .bar { gap: 8px; padding: 8px 10px; flex-wrap: wrap; }
-    .url { order: 5; flex-basis: 100%; }
-    .bank { min-width: 0; margin-left: auto; }
+    .bar { gap: 8px; padding: 10px 12px 0; }
+    .bank { min-width: 0; }
     .title img { width: 84px; height: 84px; }
     .title h1 { font-size: 30px; }
     .title .big { font-size: 30px; text-align: left; }
@@ -137,9 +135,6 @@
 <body>
 
 <div class="bar">
-  <button class="nav" id="back" title="Back" disabled>&#x2039;</button>
-  <button class="nav" disabled>&#x203A;</button>
-  <div class="url" id="url">https://mainpage.net</div>
   <div class="who" id="who" hidden><span id="whoName"></span><button id="logout">Sign out</button></div>
   <button class="signin" id="signin">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-9.95 9.1l5.35 2.2a2.8 2.8 0 0 1 1.62-.5l2.38-3.45v-.05a3.77 3.77 0 1 1 3.77 3.77h-.09l-3.4 2.43a2.83 2.83 0 0 1-5.62.43L2.2 14.4A10 10 0 1 0 12 2zM8.28 17.17l-1.22-.5a2.12 2.12 0 1 0 1.16-2.9l1.26.52a1.56 1.56 0 1 1-1.2 2.88zM17.67 9.4a2.51 2.51 0 1 0-2.51 2.51 2.51 2.51 0 0 0 2.5-2.5zm-4.4 0a1.89 1.89 0 1 1 1.89 1.88 1.89 1.89 0 0 1-1.89-1.88z"/></svg>
@@ -165,6 +160,7 @@
   </section>
 
   <section id="detailView" hidden>
+    <button class="back" id="back">&#x2039; Back</button>
     <div class="detail">
       <div class="meta">
         <span>Creator:</span><div id="dCreator"></div>
@@ -339,8 +335,7 @@ $('create').onclick = () => showMsg('Creating a stock works in the game for now.
 async function openStock(id, push) {
   const s = stocks.find(x => x.stockId === id)
   if (push) history.pushState({ stock: id }, '', '#stock=' + encodeURIComponent(id))
-  $('listView').hidden = true; $('detailView').hidden = false; $('back').disabled = false
-  $('url').textContent = 'https://stocks.net/' + (s ? s.name.toUpperCase() : id)
+  $('listView').hidden = true; $('detailView').hidden = false
   window.scrollTo(0, 0)
   current = s ? { ...s, history: s.spark.map(p => ({ price: p, timestamp: null })) } : null
   if (current) renderDetail()
@@ -351,7 +346,6 @@ async function openStock(id, push) {
       stockId: d.stockId, name: d.name, symbol: d.symbol, logoUrl: d.logoUrl, baseValue: d.baseValue,
       ownerName: s?.ownerName || '', totalShares: total, history: d.priceHistory || [],
     }
-    $('url').textContent = 'https://stocks.net/' + d.name.toUpperCase()
     renderDetail()
   } catch (e) { showMsg(e.message); if (!current) showList(true) }
 }
@@ -359,8 +353,7 @@ async function openStock(id, push) {
 function showList(push) {
   if (push) history.pushState(null, '', location.pathname)
   current = null
-  $('detailView').hidden = true; $('listView').hidden = false; $('back').disabled = true
-  $('url').textContent = 'https://mainpage.net'
+  $('detailView').hidden = true; $('listView').hidden = false
 }
 $('back').onclick = () => history.state?.stock ? history.back() : showList(true)
 window.onpopstate = () => {
