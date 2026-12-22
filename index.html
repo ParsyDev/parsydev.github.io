@@ -566,12 +566,21 @@
       transform: translateY(0);
     }
 
+    /* the card's buttons, stacked and equally wide */
+    .gs-card__ctas {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      min-width: min(240px, 80%);
+      margin: auto 0; /* takes a share of the free space above and below, so it follows the text */
+    }
+
     .gs-card__cta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin: auto 0; /* takes a share of the free space above and below, so it follows the text */
       font-size: 14px;
       font-weight: 900;
       letter-spacing: 0.12em;
@@ -1762,7 +1771,9 @@
         img: "bank_logo.webp",
         href: "https://store.steampowered.com/app/4676940",
         tag: "MMO · Economy · On Steam",
-        collab: false
+        collab: false,
+        // more buttons under the main one: { label, href }
+        extraLinks: [{ label: "Trade Stocks", href: "thebank-web-stocks/" }]
       },
 
       {
@@ -1847,7 +1858,27 @@
         ? "View on Steam"
         : "Learn More";
 
-      info.append(tag, title, desc, cta);
+      // The card itself is the link of the main button; extra buttons are spans that the
+      // stage click handler opens (a link inside a link is not allowed in HTML).
+      const ctas = document.createElement("div");
+
+      ctas.className = "gs-card__ctas";
+      ctas.appendChild(cta);
+
+      (g.extraLinks || []).forEach((l) => {
+        const extra = document.createElement("span");
+        extra.className = "gs-card__cta";
+        extra.textContent = l.label;
+        extra.dataset.href = l.href;
+        extra.setAttribute("role", "link");
+        extra.tabIndex = 0;
+        extra.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); location.href = l.href; }
+        });
+        ctas.appendChild(extra);
+      });
+
+      info.append(tag, title, desc, ctas);
 
       a.appendChild(info);
       stage.appendChild(a);
@@ -1988,6 +2019,13 @@
       const card = e.target.closest(".gs-card");
 
       if (!card) return;
+
+      const extra = e.target.closest(".gs-card__cta[data-href]");
+      if (extra && card.dataset.state === "current") {
+        e.preventDefault();
+        location.href = extra.dataset.href;
+        return;
+      }
 
       if (card.dataset.state === "next") {
         e.preventDefault();
