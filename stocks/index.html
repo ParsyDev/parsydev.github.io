@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STO'CK — The Bank</title>
+<meta name="description" content="Trade The Bank stocks from your browser.">
+<link rel="icon" href="../bank_logo.png">
+<style>
+  /* The game's own fonts (Assets/Fonts), all under the SIL Open Font License / Apache 2.0, see fonts/ */
+  @font-face { font-family: "Jost"; src: url(fonts/Jost-VariableFont_wght.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Monomaniac One"; src: url(fonts/MonomaniacOne-Regular.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Tinos"; src: url(fonts/Tinos-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Tinos"; src: url(fonts/Tinos-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  :root {
+    --bg: #050505; --card: #161616; --card-hi: #1e1e1e; --line: #2a2a2a;
+    --fg: #e9e9e9; --dim: #8a8a8a; --ghost: rgba(255,255,255,.07);
+    --pink: #ff2d8a; --green: #19e34a; --red: #ff1a1a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg);
+    font: 500 15px/1.3 "Jost", system-ui, sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  button, input { font: inherit; color: inherit; text-transform: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+
+  /* CRT: scanlines + vignette over everything, like the in-game monitor */
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+                radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+
+  /* In-game browser bar */
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; background: #0a0a0a; border-bottom: 1px solid var(--line); }
+  .nav { background: none; border: 0; color: var(--dim); font-size: 22px; line-height: 1; padding: 0 4px; }
+  .nav:disabled { opacity: .35; cursor: default; }
+  .url { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid #3a3a3a; background: #000;
+    color: #cfcfcf; font: 400 13px "Jost", sans-serif; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bank { display: flex; flex-direction: column; align-items: center; min-width: 128px; padding: 4px 12px;
+    background: #1b1b1b; border: 1px solid #333; font-family: "Tinos", serif; text-transform: uppercase; }
+  .bank small { font-size: 10px; color: #bdbdbd; letter-spacing: .06em; }
+  .bank b { color: var(--green); font-size: 16px; text-shadow: 0 0 8px rgba(25,227,74,.45); }
+  .signin { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid #3a3a3a;
+    background: #171a21; color: #fff; font-size: 12px; white-space: nowrap; }
+  .signin svg { width: 16px; height: 16px; }
+  .who { color: var(--dim); font-size: 12px; white-space: nowrap; display: flex; gap: 8px; align-items: center; }
+  .who button { background: none; border: 0; color: var(--dim); text-decoration: underline; padding: 0; font-size: 12px; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 22px 22px 60px; }
+  .msg { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #5a1520; background: #1a070a; color: #ff8c94; font-size: 13px; text-transform: none; }
+  .msg.ok { border-color: #14532d; background: #06150b; color: #7cf29a; }
+
+  /* List */
+  .head { display: flex; align-items: center; gap: 28px; margin-bottom: 18px; flex-wrap: wrap; }
+  .logo { font-family: "Monomaniac One", sans-serif; font-size: 52px; line-height: 1; color: var(--pink); letter-spacing: .01em;
+    text-shadow: 0 0 6px rgba(255,45,138,.8), 0 0 22px rgba(255,45,138,.45); }
+  .search { width: 280px; max-width: 100%; padding: 10px 12px; background: #0b0b0b; border: 1px solid #555; outline: none; }
+  .search::placeholder { color: #6c6c6c; }
+  .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; background: #0b0b0b; border: 1px solid #555; font-size: 18px; }
+  h3 { margin: 18px 0 8px; font-size: 12px; font-weight: 500; color: #9b9b9b; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid.hot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card { position: relative; display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 8px 12px;
+    background: var(--card); border: 1px solid #202020; text-align: left; overflow: hidden; }
+  .card:hover { background: var(--card-hi); }
+  .card .wm { position: absolute; left: 28%; top: 50%; transform: translateY(-50%); font-size: 34px; font-weight: 600;
+    color: var(--ghost); pointer-events: none; white-space: nowrap; }
+  .hot .card .wm { left: auto; right: 64px; }
+  .thumb { width: 48px; height: 48px; flex: none; object-fit: cover; background: #101010; }
+  .thumb.empty { visibility: hidden; }
+  .card .t { position: relative; flex: 1; min-width: 0; text-align: center; }
+  .hot .card .t { text-align: left; }
+  .card .n { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .p { font-size: 13px; }
+  .card .p i { font-style: normal; font-size: 10px; margin-left: 4px; }
+  .up { color: var(--green); } .down { color: var(--red); } .flat { color: #cfcfcf; }
+  .spark { width: 84px; height: 40px; flex: none; }
+  .create { margin-top: 26px; padding: 10px 22px; background: var(--pink); border: 0; color: #fff; font-size: 20px;
+    box-shadow: 0 0 16px rgba(255,45,138,.55); }
+  .empty-note { color: var(--dim); font-size: 13px; text-transform: none; padding: 20px 0; }
+
+  /* Detail */
+  .detail { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 18px; }
+  .meta { font-size: 15px; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+  .meta span { color: #9b9b9b; text-align: right; }
+  .title { display: flex; gap: 18px; align-items: center; }
+  .title img { width: 130px; height: 130px; object-fit: cover; border: 1px solid #333; }
+  .title h1 { margin: 0; font-size: 46px; font-weight: 600; line-height: 1.05; }
+  .title .big { display: block; text-align: center; margin-top: 10px; font-size: 40px; font-weight: 600; color: var(--green);
+    text-shadow: 0 0 12px rgba(25,227,74,.5); }
+  .ranges { display: flex; gap: 10px; margin: 20px 0 0 18%; }
+  .ranges button { padding: 6px 14px; background: #121212; border: 1px solid #262626; font-size: 16px; }
+  .ranges button.on { background: #3a3a3a; }
+  .chart-wrap { position: relative; height: 46vh; min-height: 260px; margin-top: 10px; }
+  .chart-wrap .wm { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(80px, 16vw, 210px);
+    font-weight: 600; color: rgba(255,255,255,.12); pointer-events: none; }
+  canvas.chart { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .trade { display: grid; grid-template-columns: 1fr auto auto auto; align-items: end; gap: 26px; margin-top: 14px; }
+  .mine { display: flex; gap: 14px; align-items: center; }
+  .mine svg { width: 34px; height: 34px; fill: #d8d8d8; }
+  .mine b { display: block; font-size: 28px; color: var(--green); text-shadow: 0 0 10px rgba(25,227,74,.45); }
+  .mine small { font-size: 18px; color: #9b9b9b; }
+  .qty { display: flex; flex-direction: column; gap: 4px; width: 200px; }
+  .qty .prev { display: flex; justify-content: center; gap: 12px; padding: 6px; background: #161616; border: 1px solid #262626; font-size: 15px; }
+  .qty input { padding: 8px; text-align: center; background: #141414; border: 1px solid #262626; outline: none; font-size: 18px; }
+  .buy, .sell { width: 196px; padding: 12px 0; border: 0; color: #fff; font-size: 34px; font-weight: 500; }
+  .buy { background: #13c63f; box-shadow: 0 0 18px rgba(19,198,63,.35); }
+  .sell { background: #e61616; box-shadow: 0 0 18px rgba(230,22,22,.35); }
+  .buy:disabled, .sell:disabled { opacity: .45; cursor: default; }
+
+  @media (max-width: 1000px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.hot { grid-template-columns: 1fr; }
+    .detail { grid-template-columns: 1fr; }
+    .ranges { margin-left: 0; }
+    .trade { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mine, .qty { grid-column: 1 / -1; }
+    .qty { width: 100%; }
+    .buy, .sell { width: 100%; font-size: 26px; }
+  }
+  @media (max-width: 620px) {
+    main { padding: 16px 12px 40px; }
+    .grid { grid-template-columns: 1fr; }
+    .logo { font-size: 42px; }
+    .head { gap: 12px; }
+    .search { flex: 1; width: auto; }
+    .bar { gap: 8px; padding: 8px 10px; flex-wrap: wrap; }
+    .url { order: 5; flex-basis: 100%; }
+    .bank { min-width: 0; margin-left: auto; }
+    .title img { width: 84px; height: 84px; }
+    .title h1 { font-size: 30px; }
+    .title .big { font-size: 30px; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <button class="nav" id="back" title="Back" disabled>&#x2039;</button>
+  <button class="nav" disabled>&#x203A;</button>
+  <div class="url" id="url">https://mainpage.net</div>
+  <div class="who" id="who" hidden><span id="whoName"></span><button id="logout">Sign out</button></div>
+  <button class="signin" id="signin">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-9.95 9.1l5.35 2.2a2.8 2.8 0 0 1 1.62-.5l2.38-3.45v-.05a3.77 3.77 0 1 1 3.77 3.77h-.09l-3.4 2.43a2.83 2.83 0 0 1-5.62.43L2.2 14.4A10 10 0 1 0 12 2zM8.28 17.17l-1.22-.5a2.12 2.12 0 1 0 1.16-2.9l1.26.52a1.56 1.56 0 1 1-1.2 2.88zM17.67 9.4a2.51 2.51 0 1 0-2.51 2.51 2.51 2.51 0 0 0 2.5-2.5zm-4.4 0a1.89 1.89 0 1 1 1.89 1.88 1.89 1.89 0 0 1-1.89-1.88z"/></svg>
+    Sign in with Steam
+  </button>
+  <div class="bank" id="bank" hidden><small>MACS-BANK</small><b id="money">0.00$</b></div>
+</div>
+
+<main>
+  <div class="msg" id="msg" hidden></div>
+
+  <section id="listView">
+    <div class="head">
+      <div class="logo">STO'CK</div>
+      <input class="search" id="search" placeholder="SEARCH..." autocomplete="off">
+      <button class="icon-btn" id="refresh" title="Refresh">&#x21bb;</button>
+    </div>
+    <div id="hotBox"><h3>Hot</h3><div class="grid hot" id="hot"></div></div>
+    <h3>All</h3>
+    <div class="grid" id="all"></div>
+    <div class="empty-note" id="listNote" hidden></div>
+    <button class="create" id="create">Create</button>
+  </section>
+
+  <section id="detailView" hidden>
+    <div class="detail">
+      <div class="meta">
+        <span>Creator:</span><div id="dCreator"></div>
+        <span>Shares:</span><div id="dShares"></div>
+      </div>
+      <div class="title">
+        <img id="dLogo" alt="">
+        <div><h1 id="dName"></h1><span class="big" id="dPrice"></span></div>
+      </div>
+      <div></div>
+    </div>
+    <div class="ranges" id="ranges">
+      <button data-r="day" class="on">Today</button>
+      <button data-r="month">Month</button>
+      <button data-r="all">All time</button>
+    </div>
+    <div class="chart-wrap"><div class="wm" id="dWm"></div><canvas class="chart" id="chart"></canvas></div>
+    <div class="trade">
+      <div class="mine">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.5"/><path d="M3 22c0-5 4-8.5 9-8.5s9 3.5 9 8.5z"/></svg>
+        <div><b id="mValue">0.00$</b><small id="mShares">0 shares</small></div>
+      </div>
+      <div class="qty">
+        <div class="prev"><span class="down" id="pBuy"></span><span class="up" id="pSell"></span></div>
+        <input id="qty" type="number" min="1" step="1" value="1" inputmode="numeric">
+      </div>
+      <button class="buy" id="buy">Buy</button>
+      <button class="sell" id="sell">Sell</button>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict'
+// Same server as the game. Reads are kept to a minimum: the list is one request (/web/stocks, cached
+// 20 s), a stock's full chart is loaded only when it is opened, and trades update the page from
+// their own answer instead of reloading anything.
+const API = 'https://dry-firefly-f6ea.parsyprivat.workers.dev'
+const MAX_SHARES_PER_TRADE = 10000
+
+// Pricing, identical to the worker (src/routes/stocks.js)
+const priceAt = (base, total) => base + Math.max(0, total) * base * 0.01
+function buyCost(base, total, shares) {
+  let cost = 0, rem = shares
+  for (let i = 1; rem > 1e-9; i++) { const s = Math.min(1, rem); cost += priceAt(base, total + i) * s; rem -= s }
+  return Math.ceil(cost * 100 - 1e-6) / 100
+}
+function sellProceeds(base, total, shares) {
+  let p = 0, rem = shares
+  for (let i = 1; rem > 1e-9; i++) { const s = Math.min(1, rem); p += priceAt(base, total - i) * s; rem -= s }
+  return Math.floor(p * 100 + 1e-6) / 100
+}
+
+const $ = id => document.getElementById(id)
+const fmt = n => (Math.round(n * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '$'
+const fmtShares = n => (Math.round(n * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 })
+const pct = (a, b) => (a > 0 ? (b - a) / a * 100 : 0)
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : ''
+
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem('thebank.session') || 'null') } catch { return null } },
+  set(v) { try { v ? localStorage.setItem('thebank.session', JSON.stringify(v)) : localStorage.removeItem('thebank.session') } catch {} },
+}
+
+let session = null        // { token, steamId, expires }
+let me = null             // { steamName, money, stocks: { id: shares } }
+let stocks = []           // from /web/stocks
+let current = null        // opened stock: list entry + { history, totalShares }
+let range = 'day'
+
+function showMsg(text, ok = false) {
+  const m = $('msg'); m.textContent = text; m.className = 'msg' + (ok ? ' ok' : ''); m.hidden = !text
+  if (text) { clearTimeout(showMsg.t); showMsg.t = setTimeout(() => { m.hidden = true }, 6000) }
+}
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...(session ? { 'X-Password': session.token } : {}) }
+  const res = await fetch(API + path, { ...opts, headers })
+  let data = null
+  try { data = await res.json() } catch {}
+  if (res.status === 401 && session) { signOut(); throw new Error('Your sign-in ran out. Please sign in with Steam again.') }
+  if (!res.ok || data?.success === false) throw new Error(data?.error || `Server answered ${res.status}`)
+  return data
+}
+
+// ── Sign-in ───────────────────────────────────────────────
+function readSignInFromUrl() {
+  if (!/(^|[#&])(token|error)=/.test(location.hash)) return
+  const h = new URLSearchParams(location.hash.slice(1))
+  history.replaceState(null, '', location.pathname + location.search)
+  if (h.get('error')) showMsg(h.get('error'))
+  if (h.get('token') && h.get('steamId')) store.set({ token: h.get('token'), steamId: h.get('steamId'), expires: h.get('expires') })
+}
+
+function signOut() { session = null; me = null; store.set(null); renderUser(); if (current) renderTrade() }
+
+async function loadMe() {
+  const s = store.get()
+  if (!s || (s.expires && Date.parse(s.expires) < Date.now())) { store.set(null); renderUser(); return }
+  session = s
+  try { me = await api(`/web/me?steamId=${encodeURIComponent(s.steamId)}`) }
+  catch (e) { showMsg(e.message) }
+  renderUser()
+}
+
+function renderUser() {
+  const signed = !!(session && me)
+  $('signin').hidden = signed
+  $('who').hidden = !signed
+  $('bank').hidden = !signed
+  if (signed) { $('whoName').textContent = me.steamName || session.steamId; $('money').textContent = fmt(me.money) }
+}
+
+$('signin').onclick = () => {
+  location.href = `${API}/web/auth/steam?return=${encodeURIComponent(location.origin + location.pathname)}`
+}
+$('logout').onclick = signOut
+
+// ── List ──────────────────────────────────────────────────
+async function loadStocks() {
+  $('listNote').hidden = true
+  try { stocks = await api('/web/stocks') }
+  catch (e) { $('listNote').textContent = 'Could not load the stocks: ' + e.message; $('listNote').hidden = false; stocks = [] }
+  renderList()
+}
+
+const priceOf = s => priceAt(s.baseValue, s.totalShares)
+const changeOf = s => s.spark.length > 1 ? pct(s.spark[0], s.spark[s.spark.length - 1]) : 0
+
+function sparkSvg(values) {
+  if (values.length < 2) return ''
+  const w = 84, h = 40, min = Math.min(...values), max = Math.max(...values), span = max - min || 1
+  const pts = values.map((v, i) => `${(i / (values.length - 1) * (w - 4) + 2).toFixed(1)},${(h - 4 - (v - min) / span * (h - 8)).toFixed(1)}`).join(' ')
+  const up = values[values.length - 1] >= values[0]
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}"><path d="M2 ${h - 2}H${w - 2}M2 2V${h - 2}" stroke="#3a3a3a" fill="none"/>` +
+         `<polyline points="${pts}" fill="none" stroke="${up ? '#19e34a' : '#ff1a1a'}" stroke-width="1.6"/></svg>`
+}
+
+function card(s, hot) {
+  const el = document.createElement('button')
+  el.className = 'card'
+  const ch = changeOf(s)
+  el.innerHTML = `<span class="wm"></span><img class="thumb" alt=""><div class="t"><div class="n"></div>` +
+                 `<div class="p"><span class="price"></span><i></i></div></div>` + (hot ? sparkSvg(s.spark) : '')
+  el.querySelector('.wm').textContent = (s.symbol || '').slice(0, 3)
+  const img = el.querySelector('img'), logo = safeUrl(s.logoUrl)
+  if (logo) { img.src = logo; img.loading = 'lazy'; img.onerror = () => img.classList.add('empty') } else img.classList.add('empty')
+  el.querySelector('.n').textContent = s.name
+  el.querySelector('.price').textContent = fmt(priceOf(s))
+  const i = el.querySelector('i')
+  i.textContent = (ch >= 0 ? '+' : '') + ch.toFixed(1).replace('.', ',') + '%'
+  i.className = ch > 0.05 ? 'up' : ch < -0.05 ? 'down' : 'flat'
+  el.onclick = () => openStock(s.stockId, true)
+  return el
+}
+
+function renderList() {
+  const q = $('search').value.trim().toLowerCase()
+  const shown = stocks.filter(s => !q || s.name.toLowerCase().includes(q) || (s.symbol || '').toLowerCase().includes(q))
+  const hot = q ? [] : stocks.filter(s => changeOf(s) > 0).sort((a, b) => changeOf(b) - changeOf(a)).slice(0, 3)
+  $('hot').replaceChildren(...hot.map(s => card(s, true)))
+  $('hotBox').hidden = !hot.length
+  $('all').replaceChildren(...shown.map(s => card(s, false)))
+  if (!shown.length && stocks.length) { $('listNote').textContent = 'No stock matches your search.'; $('listNote').hidden = false }
+}
+
+$('search').oninput = renderList
+$('refresh').onclick = loadStocks
+$('create').onclick = () => showMsg('Creating a stock works in the game for now.')
+
+// ── Detail ────────────────────────────────────────────────
+async function openStock(id, push) {
+  const s = stocks.find(x => x.stockId === id)
+  if (push) history.pushState({ stock: id }, '', '#stock=' + encodeURIComponent(id))
+  $('listView').hidden = true; $('detailView').hidden = false; $('back').disabled = false
+  $('url').textContent = 'https://stocks.net/' + (s ? s.name.toUpperCase() : id)
+  window.scrollTo(0, 0)
+  current = s ? { ...s, history: s.spark.map(p => ({ price: p, timestamp: null })) } : null
+  if (current) renderDetail()
+  try {
+    const d = await api('/game/stock/' + encodeURIComponent(id))
+    const total = Object.values(d.shareholders || {}).reduce((a, b) => a + b, 0)
+    current = {
+      stockId: d.stockId, name: d.name, symbol: d.symbol, logoUrl: d.logoUrl, baseValue: d.baseValue,
+      ownerName: s?.ownerName || '', totalShares: total, history: d.priceHistory || [],
+    }
+    $('url').textContent = 'https://stocks.net/' + d.name.toUpperCase()
+    renderDetail()
+  } catch (e) { showMsg(e.message); if (!current) showList(true) }
+}
+
+function showList(push) {
+  if (push) history.pushState(null, '', location.pathname)
+  current = null
+  $('detailView').hidden = true; $('listView').hidden = false; $('back').disabled = true
+  $('url').textContent = 'https://mainpage.net'
+}
+$('back').onclick = () => history.state?.stock ? history.back() : showList(true)
+window.onpopstate = () => {
+  const m = /stock=([^&]+)/.exec(location.hash)
+  if (m) openStock(decodeURIComponent(m[1]), false); else showList(false)
+}
+
+function renderDetail() {
+  const c = current
+  $('dName').textContent = c.name
+  $('dWm').textContent = (c.symbol || '').slice(0, 3)
+  $('dCreator').textContent = c.ownerName || '—'
+  $('dShares').textContent = fmtShares(c.totalShares)
+  $('dPrice').textContent = fmt(priceAt(c.baseValue, c.totalShares))
+  const logo = safeUrl(c.logoUrl)
+  $('dLogo').hidden = !logo
+  if (logo) $('dLogo').src = logo
+  drawChart(); renderTrade()
+}
+
+$('ranges').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return
+  range = b.dataset.r
+  for (const x of $('ranges').children) x.classList.toggle('on', x === b)
+  drawChart()
+}
+
+function drawChart() {
+  if (!current) return
+  const cv = $('chart'), dpr = window.devicePixelRatio || 1
+  const w = cv.clientWidth, h = cv.clientHeight
+  cv.width = w * dpr; cv.height = h * dpr
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, h)
+  const since = range === 'day' ? Date.now() - 864e5 : range === 'month' ? Date.now() - 30 * 864e5 : 0
+  let pts = current.history.filter(p => !p.timestamp || Date.parse(p.timestamp) >= since)
+  // Nothing in the range: the price did not move, so draw the last known price as a flat line.
+  if (pts.length < 2) {
+    const last = current.history.length ? current.history[current.history.length - 1].price : priceAt(current.baseValue, current.totalShares)
+    pts = [{ price: last }, { price: last }]
+  }
+  const vals = pts.map(p => p.price)
+  const min = Math.min(...vals), max = Math.max(...vals), span = max - min || Math.max(1, max * 0.1)
+  const padX = Math.min(120, w * 0.08), padY = 24
+  const x = i => padX + i / (vals.length - 1) * (w - padX * 2)
+  const y = v => h - padY - (v - (span === max - min ? min : min - span / 2)) / span * (h - padY * 2)
+  const up = vals[vals.length - 1] >= vals[0]
+  g.strokeStyle = up ? '#19e34a' : '#ff1a1a'
+  g.lineWidth = 3; g.lineJoin = 'round'
+  g.shadowColor = up ? 'rgba(25,227,74,.8)' : 'rgba(255,26,26,.8)'; g.shadowBlur = 10
+  g.beginPath(); vals.forEach((v, i) => i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v))); g.stroke()
+}
+window.addEventListener('resize', () => { clearTimeout(drawChart.t); drawChart.t = setTimeout(drawChart, 120) })
+
+function qtyValue() {
+  const q = Number($('qty').value)
+  return Number.isFinite(q) && q > 0 ? Math.min(q, MAX_SHARES_PER_TRADE) : 0
+}
+
+function renderTrade() {
+  if (!current) return
+  const owned = me?.stocks?.[current.stockId] || 0
+  $('mValue').textContent = fmt(sellProceeds(current.baseValue, current.totalShares, owned))
+  $('mShares').textContent = fmtShares(owned) + ' shares'
+  const q = qtyValue()
+  $('pSell').textContent = q ? '+' + fmt(sellProceeds(current.baseValue, current.totalShares, q)) : ''
+  $('pBuy').textContent = q ? '-' + fmt(buyCost(current.baseValue, current.totalShares, q)) : ''
+  const signed = !!(session && me)
+  $('buy').disabled = !signed || !q
+  $('sell').disabled = !signed || !q || owned < 0.0001
+  $('buy').title = signed ? '' : 'Sign in with Steam to trade'
+  $('sell').title = $('buy').title
+}
+$('qty').oninput = renderTrade
+
+let busy = false
+async function trade(kind) {
+  if (busy || !current || !session) return
+  const shares = qtyValue(); if (!shares) return
+  busy = true; $('buy').disabled = $('sell').disabled = true
+  try {
+    const r = await api(`/game/stock/${encodeURIComponent(current.stockId)}/${kind}`, {
+      method: 'POST', body: JSON.stringify({ steamId: session.steamId, shares }),
+    })
+    // Update from the answer; nothing is reloaded.
+    const moved = kind === 'buy' ? r.bought : -r.sold
+    current.totalShares = Math.max(0, current.totalShares + moved)
+    current.history.push({ price: r.newPrice, timestamp: new Date().toISOString() })
+    me.money = r.newBalance
+    me.stocks[current.stockId] = Math.max(0, (me.stocks[current.stockId] || 0) + moved)
+    const listed = stocks.find(s => s.stockId === current.stockId)
+    if (listed) { listed.totalShares = current.totalShares; listed.spark = [...listed.spark.slice(-39), r.newPrice] }
+    renderUser(); renderDetail(); renderList()
+    showMsg(kind === 'buy' ? `Bought ${fmtShares(r.bought)} shares for ${fmt(r.pricePaid)}` : `Sold ${fmtShares(r.sold)} shares for ${fmt(r.earned)}`, true)
+  } catch (e) { showMsg(e.message) }
+  finally { busy = false; renderTrade() }
+}
+$('buy').onclick = () => trade('buy')
+$('sell').onclick = () => trade('sell')
+
+// ── Start ─────────────────────────────────────────────────
+readSignInFromUrl()
+loadMe()
+loadStocks().then(() => {
+  const m = /stock=([^&]+)/.exec(location.hash)
+  if (m) openStock(decodeURIComponent(m[1]), false)
+})
+</script>
+</body>
+</html>
