@@ -292,7 +292,8 @@ async function loadStocks() {
 }
 
 const priceOf = s => priceAt(s.baseValue, s.totalShares)
-const changeOf = s => s.spark.length > 1 ? pct(s.spark[0], s.spark[s.spark.length - 1]) : 0
+// % like the newspaper: new stocks since listing, older ones since the day began (from the server)
+const changeOf = s => typeof s.change === 'number' ? s.change : (s.spark.length > 1 ? pct(s.spark[0], s.spark[s.spark.length - 1]) : 0)
 
 function sparkSvg(values) {
   if (values.length < 2) return ''
@@ -448,7 +449,13 @@ async function trade(kind) {
     me.money = r.newBalance
     me.stocks[current.stockId] = Math.max(0, (me.stocks[current.stockId] || 0) + moved)
     const listed = stocks.find(s => s.stockId === current.stockId)
-    if (listed) { listed.totalShares = current.totalShares; listed.spark = [...listed.spark.slice(-39), r.newPrice] }
+    if (listed) {
+      // keep the % right without reloading: same reference price, new current price
+      const ref = priceOf(listed) / (1 + changeOf(listed) / 100)
+      listed.totalShares = current.totalShares
+      listed.spark = [...listed.spark.slice(-39), r.newPrice]
+      if (ref > 0) listed.change = Math.round((r.newPrice / ref - 1) * 1000) / 10
+    }
     renderUser(); renderDetail(); renderList()
     showMsg(kind === 'buy' ? `Bought ${fmtShares(r.bought)} shares for ${fmt(r.pricePaid)}` : `Sold ${fmtShares(r.sold)} shares for ${fmt(r.earned)}`, true)
   } catch (e) { showMsg(e.message) }
