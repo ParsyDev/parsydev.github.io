@@ -351,6 +351,8 @@ async function openStock(id, push) {
       stockId: d.stockId, name: d.name, symbol: d.symbol, logoUrl: d.logoUrl, baseValue: d.baseValue,
       ownerName: s?.ownerName || '', totalShares: total, history: d.priceHistory || [],
     }
+    range = bestRange(current.history)
+    for (const x of $('ranges').children) x.classList.toggle('on', x.dataset.r === range)
     renderDetail()
   } catch (e) { showMsg(e.message); if (!current) showList(true) }
 }
@@ -379,11 +381,22 @@ function renderDetail() {
   drawChart(); renderTrade()
 }
 
-$('ranges').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return
-  range = b.dataset.r
-  for (const x of $('ranges').children) x.classList.toggle('on', x === b)
+function setRange(r) {
+  range = r
+  for (const x of $('ranges').children) x.classList.toggle('on', x.dataset.r === r)
   drawChart()
+}
+$('ranges').onclick = e => { const b = e.target.closest('button'); if (b) setRange(b.dataset.r) }
+
+// Like the game (StockGraphRenderer.DrawGraph): Today, else Month, else All time,
+// whichever first has at least 2 price points.
+const RANGE_MS = { day: 864e5, month: 30 * 864e5, all: Infinity }
+function bestRange(history) {
+  const now = Date.now()
+  for (const r of ['day', 'month']) {
+    if (history.filter(p => p.timestamp && now - Date.parse(p.timestamp) <= RANGE_MS[r]).length >= 2) return r
+  }
+  return 'all'
 }
 
 function drawChart() {
@@ -392,7 +405,7 @@ function drawChart() {
   const w = cv.clientWidth, h = cv.clientHeight
   cv.width = w * dpr; cv.height = h * dpr
   const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, h)
-  const since = range === 'day' ? Date.now() - 864e5 : range === 'month' ? Date.now() - 30 * 864e5 : 0
+  const since = Date.now() - RANGE_MS[range]
   let pts = current.history.filter(p => !p.timestamp || Date.parse(p.timestamp) >= since)
   // Nothing in the range: the price did not move, so draw the last known price as a flat line.
   if (pts.length < 2) {
