@@ -576,6 +576,17 @@
       margin: auto 0; /* takes a share of the free space above and below, so it follows the text */
     }
 
+    .gs-card__row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .gs-card__row .gs-card__cta {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 11px 0;
+    }
+
     .gs-card__cta {
       display: inline-flex;
       align-items: center;
@@ -1773,7 +1784,7 @@
         tag: "MMO · Economy · On Steam",
         collab: false,
         // more buttons under the main one: { label, href }
-        extraLinks: [{ label: "Trade Stocks", href: "thebank-web-stocks/" }]
+        extraLinks: [{ label: "News", href: "thebank-news/" }, { label: "Stocks", href: "thebank-web-stocks/" }]
       },
 
       {
@@ -1865,6 +1876,10 @@
       ctas.className = "gs-card__ctas";
       ctas.appendChild(cta);
 
+      // extra buttons share one row under the main button, each half as wide
+      const row = document.createElement("div");
+      row.className = "gs-card__row";
+
       (g.extraLinks || []).forEach((l) => {
         const extra = document.createElement("span");
         extra.className = "gs-card__cta";
@@ -1875,8 +1890,10 @@
         extra.addEventListener("keydown", (e) => {
           if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); location.href = l.href; }
         });
-        ctas.appendChild(extra);
+        row.appendChild(extra);
       });
+
+      if (row.children.length) ctas.appendChild(row);
 
       info.append(tag, title, desc, ctas);
 
