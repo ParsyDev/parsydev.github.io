@@ -691,6 +691,209 @@
       font-weight: 900;
     }
 
+    /* ---- flat "Vibecoded Games" carousel under the main one ---- */
+    .vc {
+      --vc-w: clamp(440px, 46vw, 760px);
+      --vc-h: max(120px, calc(var(--vc-w) / 5)); /* flat banner, about 5:1 */
+      --vc-gap: 72px;   /* space between two cards */
+      --vc-btn: 48px;
+      position: relative;
+      margin-top: 88px;
+    }
+
+    .vc__heading {
+      font-family: "Mulish", sans-serif;
+      font-weight: 1000;
+      font-size: clamp(24px, 2.6vw, 38px);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--light);
+      margin-bottom: 32px;
+    }
+
+    .vc__view {
+      position: relative;
+      height: var(--vc-h);
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    /* --vc-i is the current entry, set by the script */
+    .vc__track {
+      position: absolute;
+      top: 0;
+      left: calc(50% - var(--vc-w) / 2);
+      height: 100%;
+      display: flex;
+      gap: var(--vc-gap);
+      transform: translateX(calc(var(--vc-i, 0) * -1 * (var(--vc-w) + var(--vc-gap))));
+      transition: transform 0.6s cubic-bezier(0.77,0,0.175,1);
+    }
+
+    .vc__card {
+      position: relative;
+      flex: 0 0 var(--vc-w);
+      height: 100%;
+      display: flex;
+      overflow: hidden;
+      background: var(--light);
+      text-decoration: none;
+      opacity: 0.5;
+      filter: brightness(0.4);
+      transition: opacity 0.6s ease, filter 0.6s ease;
+    }
+
+    .vc__card.is-current {
+      opacity: 1;
+      filter: none;
+    }
+
+    /* empty slots before the first and after the last entry */
+    .vc__slot {
+      position: absolute;
+      top: 0;
+      width: var(--vc-w);
+      height: 100%;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(138,143,168,0.18);
+    }
+
+    .vc__slot--start { right: calc(100% + var(--vc-gap)); }
+    .vc__slot--end   { left: calc(100% + var(--vc-gap)); }
+
+    .vc__media {
+      flex: 0 0 34%;
+      overflow: hidden;
+      background: var(--navy2);
+    }
+
+    .vc__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vc__info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 8px 24px;
+    }
+
+    .vc__text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vc__title {
+      font-weight: 1000;
+      font-size: clamp(22px, 2.2vw, 32px);
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--navy);
+    }
+
+    .vc__desc {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #555a78;
+      margin-top: 8px;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+    }
+
+    .vc__cta {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--navy);
+      border: 1px solid rgba(14,17,40,0.35);
+      padding: 10px 16px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .vc__card.is-current:hover .vc__cta {
+      background: var(--orange);
+      border-color: var(--orange);
+    }
+
+    /* the arrows sit on the inner edge of the side cards */
+    .vc__btn {
+      position: absolute;
+      top: 0;
+      z-index: 2;
+      width: var(--vc-btn);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--navy);
+      border: 1px solid rgba(232,233,238,0.3);
+      color: var(--light);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .vc__btn--prev { right: calc(50% + var(--vc-w) / 2 + var(--vc-gap) / 2); }
+    .vc__btn--next { left: calc(50% + var(--vc-w) / 2 + var(--vc-gap) / 2); }
+
+    .vc__btn:hover:not(:disabled) {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--navy);
+    }
+
+    .vc__btn:disabled {
+      cursor: default;
+      color: rgba(138,143,168,0.5);
+      border-color: rgba(138,143,168,0.25);
+    }
+
+    .vc__btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* no room for the button next to the text; the whole card is the link anyway */
+    @media (max-width: 1399px) {
+      .vc__cta { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .vc {
+        --vc-w: calc(100vw - 112px);
+        --vc-h: 100px;
+        --vc-gap: 24px;
+        --vc-btn: 32px;
+        margin-top: 64px;
+      }
+
+      .vc__info { padding: 6px 12px; }
+      .vc__title { font-size: 18px; }
+      .vc__desc  { font-size: 12px; margin-top: 5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .vc__track, .vc__card { transition: none; }
+    }
+
     #about {
       position: relative;
       padding: 100px 60px 40px;
@@ -1639,6 +1842,26 @@
 
     <p class="gs-counter"><strong id="gs-cur">1</strong> / <span id="gs-total">7</span></p>
 
+    <div class="vc" id="vibecoded">
+
+      <h3 class="vc__heading">Vibecoded Games</h3>
+
+      <div class="vc__view">
+
+        <div class="vc__track" id="vc-track"></div>
+
+        <button class="vc__btn vc__btn--prev" aria-label="Previous vibecoded game">
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+
+        <button class="vc__btn vc__btn--next" aria-label="Next vibecoded game">
+          <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+      </div>
+
+    </div>
+
   </section>
 
   <script>
@@ -2095,6 +2318,109 @@
     stage.addEventListener("dragstart", (e) => e.preventDefault());
 
     applyStates();
+
+  </script>
+
+  <script>
+
+    // Flat "Vibecoded Games" carousel: add an entry here and it shows up
+    (() => {
+
+      const vibecoded = [
+        {
+          title: "Combat Racer",
+          desc: "PvP combat racing with weapons, wall driving and custom tracks.",
+          img: "combat_racer/1.png",
+          href: "combat_racer/"
+        },
+      ];
+
+      const track = document.getElementById("vc-track");
+      const view = track.parentElement;
+      const prev = view.querySelector(".vc__btn--prev");
+      const next = view.querySelector(".vc__btn--next");
+      let index = 0;
+
+      const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        node.className = className;
+        if (text) node.textContent = text;
+        return node;
+      };
+
+      const cards = vibecoded.map((g, i) => {
+        const card = el("a", "vc__card");
+        card.href = g.href;
+
+        const media = el("div", "vc__media");
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.addEventListener("error", () => img.remove());
+        img.src = g.img;
+        media.appendChild(img);
+
+        const info = el("div", "vc__info");
+        const text = el("div", "vc__text");
+        text.appendChild(el("div", "vc__title", g.title));
+        if (g.desc) text.appendChild(el("div", "vc__desc", g.desc));
+        info.append(text, el("span", "vc__cta", "Learn More"));
+
+        card.append(media, info);
+
+        // a side card moves to the middle first instead of opening
+        card.addEventListener("click", (e) => {
+          if (i !== index) { e.preventDefault(); show(i); }
+        });
+
+        track.appendChild(card);
+        return card;
+      });
+
+      track.append(el("div", "vc__slot vc__slot--start"), el("div", "vc__slot vc__slot--end"));
+
+      function show(i) {
+        index = Math.max(0, Math.min(cards.length - 1, i));
+        track.style.setProperty("--vc-i", index);
+        cards.forEach((c, n) => {
+          c.classList.toggle("is-current", n === index);
+          c.tabIndex = n === index ? 0 : -1;
+        });
+        prev.disabled = index === 0;
+        next.disabled = index === cards.length - 1;
+      }
+
+      prev.addEventListener("click", () => show(index - 1));
+      next.addEventListener("click", () => show(index + 1));
+
+      // swipe
+      let startX = null, startY = 0, swiped = false;
+
+      track.addEventListener("pointerdown", (e) => {
+        startX = e.clientX;
+        startY = e.clientY;
+        swiped = false;
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (startX === null) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        startX = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          swiped = true;
+          show(index + (dx < 0 ? 1 : -1));
+        }
+      });
+
+      track.addEventListener("pointercancel", () => startX = null);
+      track.addEventListener("dragstart", (e) => e.preventDefault());
+      track.addEventListener("click", (e) => {
+        if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; }
+      }, true);
+
+      show(0);
+
+    })();
 
   </script>
 
