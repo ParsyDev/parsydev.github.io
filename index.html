@@ -735,6 +735,7 @@
       position: absolute;
       top: 0;
       left: calc(50% - var(--vc-w) / 2);
+      width: max-content; /* as wide as all cards, so the last empty slot sits behind them and not on top */
       height: 100%;
       display: flex;
       gap: var(--vc-gap);
@@ -744,7 +745,8 @@
 
     .vc__card {
       position: relative;
-      flex: 0 0 var(--vc-w);
+      flex: none;
+      width: var(--vc-w);
       height: 100%;
       display: flex;
       overflow: hidden;
@@ -768,6 +770,7 @@
       height: 100%;
       background: rgba(255,255,255,0.025);
       border: 1px solid rgba(138,143,168,0.18);
+      pointer-events: none;
     }
 
     .vc__slot--start { right: calc(100% + var(--vc-gap)); }
@@ -2343,6 +2346,12 @@
           desc: "PvP combat racing with weapons, wall driving and custom tracks.",
           img: "combat_racer/pic1race.png",
           href: "combat_racer/index.html"
+        },
+        {
+          title: "Conflicta Universalis",
+          desc: "World War II grand strategy for 30-day rounds. Work in progress.",
+          img: "conflicta_universalis/keyart-red.webp",
+          href: "conflicta_universalis/index.html"
         },
       ];
 

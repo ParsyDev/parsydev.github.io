@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Conflicta Universalis is a World War II grand strategy game on a world map, made for rounds of about 30 days.">
+  <link rel="icon" type="image/x-icon" href="../icon-64.png">
+  <title>Conflicta Universalis · Parcyval Studios</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=League+Gothic&display=swap" rel="stylesheet">
+  <style>
+    /* Same colours, paper and title as the main menu of the game */
+    :root {
+      --night: #160304;
+      --bone: #e8dac0;
+      --ink: #2a2820;
+      --muted: #615b48;
+      --line: #a69d82;
+      --red: #7f1712;
+      --side: clamp(18px, 4vw, 76px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body { background: var(--night); color: var(--ink); font: 500 18px/1.5 Archivo, Arial, sans-serif; }
+
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+
+    h2 { font-size: 30px; line-height: 1.15; }
+
+    .back { position: absolute; z-index: 1; right: var(--side); top: 22px; padding: 8px 0; color: var(--bone); text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+
+    /* The title picture with its print dots */
+    .hero { position: relative; height: 100vh; height: 100svh; min-height: 520px; background: url(keyart-red.webp) 30% 50% / cover; }
+    .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgb(8 3 3 / .2) 0 1px, transparent 1.5px) 0 0 / 4px 4px, linear-gradient(transparent 60%, rgb(12 2 2 / .75)); }
+
+    .front { position: absolute; inset: auto var(--side) 84px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 28px 40px; }
+
+    h1 { font: 400 clamp(64px, 8.4vw, 168px)/.92 'League Gothic', 'Arial Narrow', sans-serif; letter-spacing: .045em; text-transform: uppercase; color: var(--bone); }
+
+    .get { display: block; min-width: 250px; padding: 14px 24px; color: #f6ead2; background: var(--red); border: 1px solid #b4473a; border-radius: 2px; text-decoration: none; }
+    .get b { display: block; font-size: 24px; line-height: 1.2; }
+    .get span { font-size: 15px; color: #e9c9b6; }
+    .get[href]:hover { background: #97201a; }
+
+    /* One long sheet of torn paper over the lower edge of the picture */
+    .sheet { position: relative; max-width: 1320px; margin: -44px auto 72px; padding: 56px clamp(22px, 5vw, 76px) 60px; background: url(paper.webp); background-clip: padding-box; border: 1px solid transparent; border-image: url(torn.png) 56 / 28px / 14px round; }
+
+    .game { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 72px; }
+    .game p { margin-top: 14px; max-width: 58ch; }
+    .game ul { list-style: none; }
+    .game li { padding: 11px 0; border-top: 1px solid var(--line); }
+    .game li:first-child { border-top: 0; padding-top: 4px; }
+
+    .more { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 72px; align-items: center; margin-top: 52px; }
+    .more p { margin-top: 14px; }
+    .more table { width: 100%; border-collapse: collapse; }
+    .more th, .more td { padding: 9px 0; text-align: right; font-weight: 500; }
+    .more tr > :first-child { text-align: left; }
+    .more tr + tr { border-top: 1px solid var(--line); }
+    .more [scope=col] { font-size: 15px; color: var(--muted); }
+    .more td { font-size: 24px; line-height: 1.2; color: var(--muted); }
+    .more td b { font-size: 34px; color: var(--red); }
+
+    /* What makes the war hard, with the symbols of the game */
+    .rules { margin-top: 60px; }
+    .rules ul { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 44px; margin-top: 18px; }
+    .rules li { display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; align-content: start; padding: 18px 0; border-top: 1px solid var(--line); }
+    .rules img { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
+    .rules p { font-size: 16px; line-height: 1.45; }
+
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 56px; }
+    .shots a { display: block; padding: 8px; background: #f3eddc; box-shadow: 0 2px 7px rgb(40 30 10 / .35); }
+    .shots a:first-child { grid-column: 1 / -1; }
+    .shots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+    .shots a:not(:first-child) img { aspect-ratio: 1; }
+    .shots a:hover { box-shadow: 0 4px 14px rgb(40 30 10 / .5); }
+
+    .small { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 72px; margin-top: 52px; font-size: 15px; color: var(--muted); }
+    .small b { color: var(--ink); }
+
+    @media (max-width: 1100px) { .rules ul { grid-template-columns: 1fr 1fr; } }
+
+    @media (max-width: 860px) {
+      .hero { background-position: 32% 50%; }
+      .front { bottom: 76px; }
+      h1 { font-size: 19vw; }
+      .get { width: 100%; }
+      .sheet { margin: -44px 12px 32px; padding-top: 40px; }
+      .game, .more, .shots, .small { grid-template-columns: 1fr; }
+      .rules ul { grid-template-columns: 1fr; }
+      .shots { gap: 16px; margin-top: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <a class="back" href="../index.html#vibecoded">← Back</a>
+    <div class="front">
+      <h1>Conflicta<br>Universalis</h1>
+      <a class="get" id="get"><b>Download</b><span id="get-note">Link coming soon</span></a>
+    </div>
+  </header>
+
+  <main class="sheet">
+
+    <section class="game">
+      <div>
+        <h2>One war, about 30 days</h2>
+        <p>Conflicta Universalis is a World War II grand strategy game inspired by Call of War. It is made for long rounds in real time: armies march for hours, and a round lasts about 30 days. It is not meant as a singleplayer game or for fast matches.</p>
+        <p><b>Work in progress.</b> It will only be developed further if enough people are interested. The big multiplayer rounds are not in it yet. For now you can try it against computer nations with the clock sped up, or with one friend by invite code.</p>
+      </div>
+      <ul>
+        <li>The whole world map, 152 countries to lead</li>
+        <li>Armies move along roads, railways and sea lanes</li>
+        <li>139 research steps, from rifles to the atomic bomb</li>
+        <li>Alliances, trade and shared wars</li>
+        <li>Battles on land, at sea and in the air</li>
+      </ul>
+    </section>
+
+    <section class="more">
+      <div>
+        <h2>More than Call of War</h2>
+        <p>Nine factions have their own models and names, and 76 famous generals can lead your armies.</p>
+      </div>
+      <table>
+        <tr><td></td><th scope="col">Conflicta Universalis</th><th scope="col">Call of War</th></tr>
+        <tr><th scope="row">Unit types</th><td><b>51</b></td><td>37</td></tr>
+        <tr><th scope="row">Buildings</th><td><b>22</b></td><td>16</td></tr>
+      </table>
+    </section>
+
+    <section class="rules">
+      <h2>War is more than moving armies</h2>
+      <ul>
+        <li><img src="icons/ammo.png" alt=""><b>Ammunition</b><p>Every unit carries its own. With empty guns it does only 25% damage and loses its nerve.</p></li>
+        <li><img src="icons/fuel.png" alt=""><b>Fuel</b><p>Vehicles and ships that run dry stand still. Supply trucks have to keep up with your advance.</p></li>
+        <li><img src="icons/hunger.png" alt=""><b>Hunger</b><p>A cut off army has rations for 2 days. After a week it starves and loses 10% health per hour.</p></li>
+        <li><img src="icons/storm.png" alt=""><b>Weather</b><p>A blizzard takes 75% off air strikes and slows trucks by 55%. Storms damage planes in the air.</p></li>
+        <li><img src="icons/frost.png" alt=""><b>Winter</b><p>Below −8 °C, armies out in enemy land get 25% slower and weaker, unless you research winter clothing.</p></li>
+        <li><img src="icons/terrain.png" alt=""><b>Terrain</b><p>Tanks attack 20% better on plains and 40% worse in mountains. Infantry holds cities with 30% more defence.</p></li>
+        <li><img src="icons/armour.png" alt=""><b>Armour</b><p>A gun has to get through. If it pierces only 40% of the armour, just 16% of the damage is left.</p></li>
+        <li><img src="icons/nerve.png" alt=""><b>Troop morale</b><p>Armies rarely fight to the last man. Hopeless odds, endless shelling or hunger make them break and run.</p></li>
+        <li><img src="icons/uprising.png" alt=""><b>Uprisings</b><p>When a province falls below 30% morale, its people can rise up, and militia joins the rebels.</p></li>
+        <li><img src="icons/leaflets.png" alt=""><b>Leaflets</b><p>Bombers can drop paper instead of bombs. Enemy troops without ammunition may give up.</p></li>
+        <li><img src="icons/hidden.png" alt=""><b>Night and stealth</b><p>Night moves around the globe and shortens everyone’s sight. Commandos and snipers hide even better in the dark.</p></li>
+        <li><img src="icons/atom.png" alt=""><b>Atomic bomb</b><p>It takes up to 95% health from everyone in the blast, friend or foe. The fallout stays for 2 days.</p></li>
+      </ul>
+    </section>
+
+    <section class="shots" aria-label="Screenshots">
+      <a href="front.webp"><img src="front.webp" width="1920" height="1080" alt="Germany attacks Poland: tanks, bombers and a fleet on the map"></a>
+      <a href="research.webp"><img src="research.webp" width="1824" height="1828" alt="The whole research tree with all branches" loading="lazy"></a>
+      <a href="globe.webp"><img src="globe.webp" width="1920" height="1080" alt="The world map zoomed out to a globe" loading="lazy"></a>
+    </section>
+
+    <section class="small">
+      <p><b>Starting it.</b> One file, no installation, Windows 10 or 11. Windows warns you because the game is not signed: choose “More info”, then “Run anyway”. It opens in an Edge or Chrome window, otherwise in your browser.</p>
+      <p><b>Credits.</b> Free and non-commercial. Most 3D models come from Spring: 1944 (CC BY-NC 3.0). All other sources are listed in the game under “Sources and licences”. The Call of War numbers come from its community wiki, January 2027. This game has no connection to its makers.</p>
+    </section>
+
+  </main>
+
+  <script>
+    // Always the newest release on GitHub. While this is empty the button says "Link coming soon".
+    const DOWNLOAD = "https://github.com/ParsyDev/theater-of-war/releases/latest/download/ConflictaUniversalis.exe";
+
+    if (DOWNLOAD) {
+      document.getElementById("get").href = DOWNLOAD;
+      document.getElementById("get-note").textContent = "Free for Windows, 109 MB";
+    }
+  </script>
+
+</body>
+</html>
