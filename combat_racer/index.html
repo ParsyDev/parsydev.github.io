@@ -3,143 +3,194 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Blurred is a PvP combat racing game for Windows.">
   <link rel="icon" type="image/x-icon" href="../icon-64.png">
   <title>Blurred · Parcyval Studios</title>
-  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@200..1000&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    /* Same colours as the main menu of the game */
+    :root {
+      --night: #111218;
+      --panel: #16181f;
+      --tile: #21242d;
+      --slate: #282b36;
+      --soft: #969cae;
+      --paper: #fff;
+      --ink: #0e0d14;
+      --accent: #68d0ff;
+      --side: clamp(16px, 3.4vw, 64px);
     }
 
-    html {
-      background: #0e1128;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { background: var(--night); }
 
     body {
-      font-family: "Mulish", sans-serif;
-      color: #e8e9ee;
+      font-family: "Barlow Semi Condensed", "Bahnschrift", sans-serif;
+      font-weight: 500;
+      font-size: 18px;
+      color: var(--paper);
       min-height: 100vh;
     }
 
-    /* blurred picture behind the whole page */
-    .bg {
-      position: fixed;
-      inset: -80px;
-      z-index: -1;
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .fat {
+      font-family: "Archivo", "Arial Black", sans-serif;
+      font-weight: 900;
+      font-stretch: 125%;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .cap { font-size: 16px; text-transform: uppercase; color: var(--soft); }
+
+    .wrap { max-width: 1840px; margin: 0 auto; position: relative; }
+
+    .top {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px var(--side);
+    }
+
+    .top .fat { font-size: 20px; text-shadow: 0 0 18px rgba(255,255,255,0.35); }
+
+    .back { padding: 8px 14px; background: var(--tile); text-transform: uppercase; transition: background 0.15s; }
+    .back:hover { background: var(--slate); }
+
+    /* The stage: dotted word and car, drawn by the game */
+    .stage {
+      position: relative;
+      aspect-ratio: 1840 / 900;
       overflow: hidden;
     }
 
-    .bg img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: blur(50px);
-    }
-
-    .bg::after {
-      content: "";
+    .stage img {
       position: absolute;
-      inset: 0;
-      background: rgba(14,17,40,0.6);
-    }
-
-    main {
-      width: min(1000px, 100% - 48px);
-      margin: 0 auto;
-      padding: 32px 0 96px;
-    }
-
-    .back {
-      display: inline-block;
-      padding: 8px 0;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #e8e9ee;
-      text-decoration: none;
-      opacity: 0.75;
-      transition: opacity 0.2s;
-    }
-
-    .back:hover {
-      opacity: 1;
-    }
-
-    h1 {
-      margin: 72px 0 56px;
-      font-size: clamp(42px, 9vw, 104px);
-      font-weight: 1000;
-      letter-spacing: -0.02em;
-      line-height: 1;
-      text-transform: uppercase;
-      text-align: center;
-    }
-
-    .shot {
-      display: block;
+      inset: 0 auto auto 0;
       width: 100%;
       height: auto;
+      opacity: 0;
+      transition: opacity 0.25s;
     }
 
-    .shot + .shot {
-      margin-top: 32px;
+    .stage img.on { opacity: 1; }
+
+    .garage {
+      position: absolute;
+      left: var(--side);
+      bottom: 12px;
+      z-index: 2;
+      width: 410px;
+      padding: 22px 24px;
+      background: var(--panel);
     }
 
-    .text {
-      margin: 56px 0;
+    .garage h2 { font-size: 26px; }
+
+    .cars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 16px 0; }
+
+    .cars button {
+      aspect-ratio: 53 / 48;
+      border: 0;
+      background: var(--tile);
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
     }
 
-    .text p {
-      font-size: clamp(20px, 2.4vw, 28px);
-      font-weight: 800;
-      line-height: 1.35;
-      text-align: center;
-      text-wrap: balance;
-    }
+    .cars img { display: block; width: 64%; margin: 0 auto; opacity: 0.62; }
+    .cars button:hover { background: var(--slate); }
+    .cars button:hover img { opacity: 1; }
+    .cars button[aria-pressed="true"] { background: var(--accent); box-shadow: 0 0 22px rgba(104,208,255,0.45); }
+    .cars button[aria-pressed="true"] img { opacity: 1; filter: brightness(0); }
 
-    .text ul {
-      list-style: none;
+    .row { display: grid; grid-template-columns: 122px 1fr; align-items: center; min-height: 26px; }
+    .row i { display: block; height: 6px; background: var(--slate); }
+    .row b { display: block; height: 100%; background: var(--paper); transition: width 0.3s ease-out; }
+    .row.say { margin-top: 8px; align-items: start; }
+    .row em { display: block; font-style: normal; text-transform: uppercase; color: var(--accent); }
+
+    /* Tiles like SOLO RACE, HOST GAME, ... */
+    .stage-and-garage { position: relative; }
+
+    .tiles {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: 48px;
-      margin-top: 32px;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      gap: 12px;
+      padding: 0 var(--side);
     }
 
-    .text li {
-      padding: 14px 0;
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 1.5;
-      border-top: 1px solid rgba(232,233,238,0.18);
+    .tile { padding: 40px 22px 22px; background: var(--tile); border-bottom: 5px solid var(--tile); }
+    .tile .fat { margin-top: 8px; font-size: clamp(18px, 1.5vw, 26px); }
+
+    .get { background: #1d6b47; color: var(--paper); border-color: #2f9a68; transition: background 0.15s, box-shadow 0.15s; }
+    .get .cap { color: #c4dccf; }
+    .get[href]:hover { background: #237d54; box-shadow: 0 0 26px rgba(47,154,104,0.35); }
+
+    .about { padding: 88px var(--side) 0; }
+    .about h2, .shots h2 { font-size: clamp(26px, 3vw, 44px); }
+    .about p { margin-top: 14px; font-size: 22px; color: var(--soft); }
+
+    .about ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin-top: 28px; }
+    .about li { padding: 14px 0; font-size: 20px; border-top: 1px solid var(--slate); }
+
+    .shots { padding: 88px var(--side) 96px; }
+    .shots div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+    .shots a { display: block; }
+    .shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: opacity 0.15s; }
+    .shots a:hover img { opacity: 0.85; }
+
+    @media (max-width: 1150px) {
+      .stage { aspect-ratio: 1840 / 720; }
+      .garage { position: static; width: auto; margin: 0 var(--side) 12px; }
+      .tiles { grid-template-columns: 1fr 1fr; }
+      .get, .tile:last-child { grid-column: 1 / -1; }
     }
 
-    @media (max-width: 768px) {
-      h1 {
-        margin: 48px 0 40px;
-      }
-
-      .text ul {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 700px) {
+      .wrap { padding-top: 64px; }
+      .about ul, .shots div { grid-template-columns: 1fr; }
+      .about, .shots { padding-top: 56px; }
+      .tile { padding: 28px 16px 16px; }
     }
+
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
 
-  <div class="bg" aria-hidden="true"><img src="pic1race.png" alt="" onerror="this.remove()"></div>
+  <div class="wrap">
 
-  <main>
+    <header class="top">
+      <h1 class="fat">Blurred</h1>
+      <a class="back" href="../index.html#vibecoded">← Back</a>
+    </header>
 
-    <a class="back" href="../index.html#vibecoded">← Back</a>
+    <div class="stage-and-garage">
+      <div class="stage" id="stage"></div>
+      <section class="garage" aria-label="Cars">
+        <h2 class="fat" id="name"></h2>
+        <div class="cars" id="cars"></div>
+        <div id="bars"></div>
+        <div class="row say"><span class="cap">Special</span><span id="special"></span></div>
+        <div class="row say"><span class="cap">Ultimate</span><span><em id="ult"></em><span id="does"></span></span></div>
+      </section>
+    </div>
 
-    <h1>Blurred</h1>
+    <div class="tiles">
+      <a class="tile get" id="get"><div class="cap" id="get-note">Link coming soon</div><div class="fat">Download</div></a>
+      <div class="tile"><div class="cap">Against bots</div><div class="fat">Solo race</div></div>
+      <div class="tile"><div class="cap">Invite friends by code</div><div class="fat">Online</div></div>
+      <div class="tile"><div class="cap">Draw your own track</div><div class="fat">Map maker</div></div>
+    </div>
 
-    <img class="shot" src="pic1race.png" alt="Blurred screenshot" onerror="this.remove()">
-
-    <div class="text">
+    <section class="about">
+      <h2 class="fat">The game</h2>
       <p>Blurred is a PvP combat racing game for Windows.</p>
       <ul>
         <li>Race solo against bots or online with friends</li>
@@ -151,13 +202,78 @@
         <li>Shoot out tires and repair your own</li>
         <li>Build your own tracks in the map maker</li>
       </ul>
-    </div>
+    </section>
 
-    <img class="shot" src="pic2race.png" alt="Blurred screenshot" onerror="this.remove()">
-    <img class="shot" src="pic3race.png" alt="Blurred screenshot" onerror="this.remove()">
-    <img class="shot" src="pic4race.png" alt="Blurred screenshot" onerror="this.remove()">
+    <section class="shots">
+      <h2 class="fat">Screenshots</h2>
+      <div>
+        <a href="pic1race.png"><img src="pic1race.png" alt="Blurred screenshot" loading="lazy"></a>
+        <a href="pic2race.png"><img src="pic2race.png" alt="Blurred screenshot" loading="lazy"></a>
+        <a href="pic3race.png"><img src="pic3race.png" alt="Blurred screenshot" loading="lazy"></a>
+        <a href="pic4race.png"><img src="pic4race.png" alt="Blurred main menu" loading="lazy"></a>
+      </div>
+    </section>
 
-  </main>
+  </div>
+
+  <script>
+    // Paste the download link between the quotes. While it is empty the button says "Link coming soon".
+    const DOWNLOAD = "https://drive.google.com/uc?id=1nFWJz2lp44MAh4Bj-TvRCWsNWZiDico-&export=download";
+
+    const cars = [
+      // name, top speed, acceleration, handling, armour (percent), special, ultimate, what it does
+      ["Glacier", 77, 42, 67, 57, "Steady all-rounder", "Ice trail", "Leaves slippery ice behind you"],
+      ["Interceptor", 77, 67, 50, 74, "Front rams hit harder, no damage", "Roadblock", "Blocks the road, only one gap"],
+      ["Ironside", 31, 21, 28, 89, "Plates throw bullets back", "Ram rush", "Mends your tyres and charges"],
+      ["Brawler", 85, 92, 22, 57, "Boosts on HP when nitro is empty", "High rise", "Rides up and drives over others"],
+      ["Phantom", 69, 50, 67, 46, "Two small front guns, self-loading", "Grapple", "Hooks a car or wall, pulls you in"],
+      ["Apex", 92, 63, 94, 17, "Mends a tyre with one click", "Slipstream", "Huge slipstream, also from far back"]
+    ];
+
+    const $ = id => document.getElementById(id);
+
+    if (DOWNLOAD) {
+      $("get").href = DOWNLOAD;
+      $("get-note").textContent = "Free for Windows, 167 MB";
+    }
+
+    $("bars").innerHTML = ["Top speed", "Acceleration", "Handling", "Armour"]
+      .map(s => `<div class="row"><span class="cap">${s}</span><i><b></b></i></div>`).join("");
+    const bars = $("bars").querySelectorAll("b");
+
+    const pictures = cars.map(c => {
+      const img = new Image();
+      img.alt = c[0] + " in front of the word Blurred in large dotted letters";
+      $("stage").append(img);
+      return img;
+    });
+
+    const buttons = cars.map((c, i) => {
+      const b = document.createElement("button");
+      b.title = c[0];
+      b.innerHTML = `<img src="icon${i}.png" alt="${c[0]}">`;
+      b.onclick = () => pick(i);
+      $("cars").append(b);
+      return b;
+    });
+
+    let now = -1;
+    function pick(i) {
+      const c = cars[now = i], img = pictures[i];
+      $("name").textContent = c[0];
+      $("special").textContent = c[5];
+      $("ult").textContent = c[6];
+      $("does").textContent = c[7];
+      bars.forEach((b, k) => b.style.width = c[k + 1] + "%");
+      buttons.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+      if (!img.src) img.src = `car${i}.png`;
+      const show = () => { if (now === i) pictures.forEach((p, k) => p.classList.toggle("on", k === i)); };
+      if (img.complete) show(); else img.onload = show;
+    }
+
+    pick(3);
+    addEventListener("load", () => pictures.forEach((p, i) => { if (!p.src) p.src = `car${i}.png`; }));
+  </script>
 
 </body>
 </html>
