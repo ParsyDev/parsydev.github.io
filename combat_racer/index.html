@@ -10,14 +10,12 @@
   <style>
     /* Same colours as the main menu of the game */
     :root {
-      --night: #111218;
-      --panel: #16181f;
-      --tile: #21242d;
-      --slate: #282b36;
-      --soft: #969cae;
+      --night: #08090e;
+      --slate: #232634;
+      --soft: #acb2c6;
       --paper: #fff;
       --ink: #0e0d14;
-      --accent: #68d0ff;
+      --hue: #ff77a6; /* light of the chosen car, set by the script */
       --side: clamp(16px, 3.4vw, 64px);
     }
 
@@ -34,7 +32,7 @@
     }
 
     a { color: inherit; text-decoration: none; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--hue); outline-offset: 3px; }
 
     .fat {
       font-family: "Archivo", "Arial Black", sans-serif;
@@ -60,13 +58,13 @@
 
     .top .fat { font-size: 20px; text-shadow: 0 0 18px rgba(255,255,255,0.35); }
 
-    .back { padding: 8px 14px; background: var(--tile); text-transform: uppercase; transition: background 0.15s; }
-    .back:hover { background: var(--slate); }
+    .back { padding: 8px 14px; text-transform: uppercase; color: var(--soft); transition: color 0.15s; }
+    .back:hover { color: var(--paper); }
 
     /* The stage: dotted word and car, drawn by the game */
     .stage {
       position: relative;
-      aspect-ratio: 1840 / 900;
+      aspect-ratio: 16 / 9;
       overflow: hidden;
     }
 
@@ -81,56 +79,46 @@
 
     .stage img.on { opacity: 1; }
 
-    .garage {
-      position: absolute;
-      left: var(--side);
-      bottom: 12px;
-      z-index: 2;
-      width: 410px;
-      padding: 22px 24px;
-      background: var(--panel);
-    }
+    /* Everything below the car, laid out like in the game */
+    .front { position: relative; }
+    .dock { position: absolute; inset: auto 0 0; z-index: 2; }
 
-    .garage h2 { font-size: 26px; }
+    .ask { display: inline-block; padding: 0 var(--side) 10px; font-size: 21px; }
 
-    .cars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 16px 0; }
+    /* One dark strip across the page: a sign for every car, then its name, its values and what it can do */
+    .strip { display: flex; align-items: center; min-height: 124px; padding: 0 var(--side); background: rgba(8, 9, 14, 0.75); }
 
-    .cars button {
-      aspect-ratio: 53 / 48;
-      border: 0;
-      background: var(--tile);
-      cursor: pointer;
-      transition: background 0.15s, box-shadow 0.15s;
-    }
+    .cars { display: flex; align-self: stretch; margin-right: 46px; }
 
-    .cars img { display: block; width: 64%; margin: 0 auto; opacity: 0.62; }
-    .cars button:hover { background: var(--slate); }
+    .cars button { width: 70px; border: 0; background: linear-gradient(var(--hue), var(--hue)) bottom / 100% 0 no-repeat; cursor: pointer; transition: background-size 0.16s ease-out, box-shadow 0.16s; }
+    .cars img { display: block; width: 44px; margin: 0 auto; opacity: 0.68; }
     .cars button:hover img { opacity: 1; }
-    .cars button[aria-pressed="true"] { background: var(--accent); box-shadow: 0 0 22px rgba(104,208,255,0.45); }
+    .cars button[aria-pressed="true"] { background-size: 100% 100%; box-shadow: 0 0 24px color-mix(in srgb, var(--hue) 55%, transparent); }
     .cars button[aria-pressed="true"] img { opacity: 1; filter: brightness(0); }
 
-    .row { display: grid; grid-template-columns: 122px 1fr; align-items: center; min-height: 26px; }
-    .row i { display: block; height: 6px; background: var(--slate); }
-    .row b { display: block; height: 100%; background: var(--paper); transition: width 0.3s ease-out; }
-    .row.say { margin-top: 8px; align-items: start; }
-    .row em { display: block; font-style: normal; text-transform: uppercase; color: var(--accent); }
+    .strip h2 { font-size: 30px; }
+    #bars { display: grid; grid-template-columns: auto auto; gap: 4px 38px; margin-top: 12px; }
+    .row { display: grid; grid-template-columns: 96px 122px; align-items: center; color: var(--soft); }
+    .row:nth-child(even) { grid-template-columns: 70px 122px; }
 
-    /* Tiles like SOLO RACE, HOST GAME, ... */
-    .stage-and-garage { position: relative; }
+    /* Values as ticks, like on the speedometer */
+    .row i { position: relative; display: block; height: 11px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.2) 0 2px, transparent 2px 6px); }
+    .row b { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(90deg, var(--paper) 0 2px, transparent 2px 6px); transition: width 0.3s ease-out; }
 
-    .tiles {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr 1fr 1fr;
-      gap: 12px;
-      padding: 0 var(--side);
-    }
+    .ult { margin-left: auto; text-align: right; }
+    .ult .fat { color: var(--hue); font-size: 19px; margin-bottom: 10px; }
+    .ult span { display: block; }
+    .ult span:last-child { margin-top: 4px; color: var(--soft); }
 
-    .tile { padding: 40px 22px 22px; background: var(--tile); border-bottom: 5px solid var(--tile); }
+    .tiles { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: 12px; padding: 14px var(--side) 0; }
+
+    .tile { padding: 44px 24px 22px; border: 1px solid color-mix(in srgb, var(--c) 22%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--c) 7%, rgba(10, 11, 17, 0.9)); }
+    .tile .cap { color: color-mix(in srgb, var(--c) 55%, #9a9fb2); }
     .tile .fat { margin-top: 8px; font-size: clamp(18px, 1.5vw, 26px); }
 
-    .get { background: #1d6b47; color: var(--paper); border-color: #2f9a68; transition: background 0.15s, box-shadow 0.15s; }
-    .get .cap { color: #c4dccf; }
-    .get[href]:hover { background: #237d54; box-shadow: 0 0 26px rgba(47,154,104,0.35); }
+    .get { border-color: #4fae80; background: linear-gradient(#2c8459, #1d6343); transition: box-shadow 0.15s, filter 0.15s; }
+    .get .cap { color: #d3e8dc; }
+    .get[href]:hover { filter: brightness(1.1); box-shadow: 0 0 28px rgba(60, 170, 115, 0.4); }
 
     .about { padding: 88px var(--side) 0; }
     .about h2, .shots h2 { font-size: clamp(26px, 3vw, 44px); }
@@ -145,16 +133,30 @@
     .shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: opacity 0.15s; }
     .shots a:hover img { opacity: 0.85; }
 
-    @media (max-width: 1150px) {
-      .stage { aspect-ratio: 1840 / 720; }
-      .garage { position: static; width: auto; margin: 0 var(--side) 12px; }
-      .tiles { grid-template-columns: 1fr 1fr; }
-      .get, .tile:last-child { grid-column: 1 / -1; }
+    .shots a:first-child { grid-column: 1 / -1; }
+
+    @media (max-width: 1240px) {
+      .stage { aspect-ratio: 16 / 9.6; }
+      .stage img { width: 124%; left: -12%; }
+      .dock { position: relative; margin-top: -12%; }
+      .strip { flex-wrap: wrap; gap: 20px 46px; padding-bottom: 22px; }
+      .cars { height: 92px; width: 100%; margin: 0; }
+      .cars button { flex: 1; max-width: 90px; }
+      .tiles { grid-template-columns: 1fr 1fr 1fr; }
+      .get { grid-column: 1 / -1; padding-top: 28px; }
     }
 
     @media (max-width: 700px) {
       .wrap { padding-top: 64px; }
       .about ul, .shots div { grid-template-columns: 1fr; }
+      .stage { aspect-ratio: 4 / 3; }
+      .stage img { width: 190%; left: -45%; }
+      .cars img { width: 76%; max-width: 44px; }
+      .cars { height: 72px; }
+      #bars { grid-template-columns: auto; }
+      .row, .row:nth-child(even) { grid-template-columns: 96px 122px; }
+      .ult { margin-left: 0; text-align: left; }
+      .tiles { grid-template-columns: 1fr; }
       .about, .shots { padding-top: 56px; }
       .tile { padding: 28px 16px 16px; }
     }
@@ -171,22 +173,22 @@
       <a class="back" href="../index.html#vibecoded">← Back</a>
     </header>
 
-    <div class="stage-and-garage">
+    <div class="front">
       <div class="stage" id="stage"></div>
-      <section class="garage" aria-label="Cars">
-        <h2 class="fat" id="name"></h2>
-        <div class="cars" id="cars"></div>
-        <div id="bars"></div>
-        <div class="row say"><span class="cap">Special</span><span id="special"></span></div>
-        <div class="row say"><span class="cap">Ultimate</span><span><em id="ult"></em><span id="does"></span></span></div>
-      </section>
-    </div>
-
-    <div class="tiles">
-      <a class="tile get" id="get"><div class="cap" id="get-note">Link coming soon</div><div class="fat">Download</div></a>
-      <div class="tile"><div class="cap">Against bots</div><div class="fat">Solo race</div></div>
-      <div class="tile"><div class="cap">Invite friends by code</div><div class="fat">Online</div></div>
-      <div class="tile"><div class="cap">Draw your own track</div><div class="fat">Map maker</div></div>
+      <div class="dock">
+        <div class="ask">Choose your car</div>
+        <section class="strip" aria-label="Cars">
+          <div class="cars" id="cars"></div>
+          <div><h2 class="fat" id="name"></h2><div id="bars"></div></div>
+          <div class="ult"><div class="fat" id="ult"></div><span id="does"></span><span id="special"></span></div>
+        </section>
+        <div class="tiles">
+          <a class="tile get" id="get"><div class="cap" id="get-note">Link coming soon</div><div class="fat">Download</div></a>
+          <div class="tile" style="--c:#6ee8c8"><div class="cap">Invite friends by code</div><div class="fat">Online</div></div>
+          <div class="tile" style="--c:#c484ff"><div class="cap">Against bots</div><div class="fat">Solo race</div></div>
+          <div class="tile" style="--c:#ffc468"><div class="cap">Draw your own track</div><div class="fat">Map maker</div></div>
+        </div>
+      </div>
     </div>
 
     <section class="about">
@@ -210,7 +212,6 @@
         <a href="pic1race.png"><img src="pic1race.png" alt="Blurred screenshot" loading="lazy"></a>
         <a href="pic2race.png"><img src="pic2race.png" alt="Blurred screenshot" loading="lazy"></a>
         <a href="pic3race.png"><img src="pic3race.png" alt="Blurred screenshot" loading="lazy"></a>
-        <a href="pic4race.png"><img src="pic4race.png" alt="Blurred main menu" loading="lazy"></a>
       </div>
     </section>
 
@@ -230,6 +231,9 @@
       ["Apex", 92, 63, 94, 17, "Mends a tyre with one click", "Slipstream", "Huge slipstream, also from far back"]
     ];
 
+    // The colour of each car's studio light
+    const lights = ["#7accff", "#759cff", "#ffaa70", "#ff7aa9", "#68dddd", "#b985ff"];
+
     const $ = id => document.getElementById(id);
 
     if (DOWNLOAD) {
@@ -237,8 +241,8 @@
       $("get-note").textContent = "Free for Windows, 167 MB";
     }
 
-    $("bars").innerHTML = ["Top speed", "Acceleration", "Handling", "Armour"]
-      .map(s => `<div class="row"><span class="cap">${s}</span><i><b></b></i></div>`).join("");
+    $("bars").innerHTML = ["Speed", "Handling", "Acceleration", "Armour"]
+      .map(s => `<div class="row"><span>${s}</span><i><b></b></i></div>`).join("");
     const bars = $("bars").querySelectorAll("b");
 
     const pictures = cars.map(c => {
@@ -264,15 +268,16 @@
       $("special").textContent = c[5];
       $("ult").textContent = c[6];
       $("does").textContent = c[7];
-      bars.forEach((b, k) => b.style.width = c[k + 1] + "%");
+      [1, 3, 2, 4].forEach((v, k) => bars[k].style.width = Math.round(c[v] / 5) * 6 + "px"); // 20 ticks, 6 px apart
+      document.documentElement.style.setProperty("--hue", lights[i]);
       buttons.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-      if (!img.src) img.src = `car${i}.png`;
+      if (!img.src) img.src = `car${i}.jpg`;
       const show = () => { if (now === i) pictures.forEach((p, k) => p.classList.toggle("on", k === i)); };
       if (img.complete) show(); else img.onload = show;
     }
 
     pick(3);
-    addEventListener("load", () => pictures.forEach((p, i) => { if (!p.src) p.src = `car${i}.png`; }));
+    addEventListener("load", () => pictures.forEach((p, i) => { if (!p.src) p.src = `car${i}.jpg`; }));
   </script>
 
 </body>
