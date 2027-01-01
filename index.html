@@ -710,7 +710,16 @@
       text-transform: uppercase;
       text-align: center;
       color: var(--light);
-      margin-bottom: 32px;
+    }
+
+    /* same text style as under the other section headings */
+    .vc__sub {
+      font-size: clamp(13px, 1.4vw, 16px);
+      font-weight: 500;
+      line-height: 1.65;
+      text-align: center;
+      color: var(--mid);
+      margin: 12px 0 32px;
     }
 
     .vc__view {
@@ -1845,6 +1854,8 @@
     <div class="vc" id="vibecoded">
 
       <h3 class="vc__heading">Vibecoded Games</h3>
+
+      <p class="vc__sub">Vibecoded game concepts</p>
 
       <div class="vc__view">
 
