@@ -96,7 +96,8 @@
     .cars button[aria-pressed="true"] { background-size: 100% 100%; box-shadow: 0 0 24px color-mix(in srgb, var(--hue) 55%, transparent); }
     .cars button[aria-pressed="true"] img { opacity: 1; filter: brightness(0); }
 
-    .strip h2 { font-size: 30px; }
+    .strip h2 { display: inline-block; font-size: 30px; }
+    .soon { margin-left: 14px; color: var(--hue); }
     #bars { display: grid; grid-template-columns: auto auto; gap: 4px 38px; margin-top: 12px; }
     .row { display: grid; grid-template-columns: 96px 122px; align-items: center; color: var(--soft); }
     .row:nth-child(even) { grid-template-columns: 70px 122px; }
@@ -134,7 +135,9 @@
     .shots a:hover img { opacity: 0.85; }
 
 
-    @media (max-width: 1240px) {
+    @media (max-width: 1600px) { .cars button { width: 58px; } }
+
+    @media (max-width: 1420px) {
       .stage { aspect-ratio: 16 / 9.6; }
       .stage img { width: 124%; left: -12%; }
       .dock { position: relative; margin-top: -12%; }
@@ -178,7 +181,7 @@
         <div class="ask">Choose your car</div>
         <section class="strip" aria-label="Cars">
           <div class="cars" id="cars"></div>
-          <div><h2 class="fat" id="name"></h2><div id="bars"></div></div>
+          <div><h2 class="fat" id="name"></h2><span class="soon" id="soon">Comes with the next version</span><div id="bars"></div></div>
           <div class="ult"><div class="fat" id="ult"></div><span id="does"></span><span id="special"></span></div>
         </section>
         <div class="tiles">
@@ -195,13 +198,14 @@
       <p>Blurred is a PvP combat racing game for Windows.</p>
       <ul>
         <li>Race solo against bots or online with friends</li>
-        <li>6 cars and a motorcycle, each with its own ultimate</li>
+        <li>8 cars and a motorcycle, each with its own ultimate</li>
         <li>Machine guns, rockets, mines, oil, spike strips and shields</li>
         <li>Drive on walls and tunnel ceilings</li>
         <li>Drift, slipstream and grind guard rails</li>
         <li>Ram opponents to gain nitro</li>
         <li>Shoot out tires and repair your own</li>
         <li>Build your own tracks in the map maker</li>
+        <li>Finished maps: Downtown and Summit. In progress: Canyon, Glacier and Oval</li>
       </ul>
     </section>
 
@@ -222,18 +226,20 @@
     const DOWNLOAD = "https://github.com/ParsyDev/Blurred/releases/latest/download/Blurred.zip";
 
     const cars = [
-      // name, top speed, acceleration, handling, armour (percent), special, ultimate, what it does
-      ["Glacier", 77, 42, 67, 57, "Steady all-rounder", "Ice trail", "Leaves slippery ice behind you"],
-      ["Interceptor", 77, 67, 50, 74, "Front rams hit harder, no damage", "Roadblock", "Blocks the road, only one gap"],
-      ["Ironside", 31, 21, 28, 89, "Plates throw bullets back", "Ram rush", "Mends your tyres and charges"],
+      // name, top speed, acceleration, handling, armour (percent), special, ultimate, what it does, true = not in the download yet
+      ["Glacier", 77, 42, 67, 57, "Nitro lasts longer, grinds cooler", "Ice trail", "Leaves slippery ice behind you"],
+      ["Interceptor", 77, 67, 50, 74, "Front rams hit harder, no damage", "Roadblock", "Blocks the road, refills 25% nitro"],
+      ["Ironside", 31, 21, 28, 89, "Plates throw bullets back", "Ram rush", "Charges with wheel blades, mends tyres"],
       ["Brawler", 85, 92, 22, 57, "Boosts on HP when nitro is empty", "High rise", "Rides up and drives over others"],
       ["Phantom", 69, 50, 67, 46, "Two small front guns, self-loading", "Grapple", "Hooks a car or wall, pulls you in"],
       ["Apex", 92, 63, 94, 17, "Mends a tyre with one click", "Slipstream", "Huge slipstream, also from far back"],
-      ["Comet", 85, 92, 89, 8, "Passing cars close pulls you on", "Fire trail", "Free nitro, sets the road on fire"]
+      ["Comet", 85, 92, 89, 8, "Passing cars close pulls you on", "Fire trail", "Free nitro, sets the road on fire"],
+      ["Cabbie", 62, 67, 83, 61, "No bumps for a while refills nitro", "Hop in", "Takes a car along, into walls", true],
+      ["Mercy", 69, 42, 33, 67, "Heals itself, drops a repair case", "Make way", "Shoves and hurts cars ahead", true]
     ];
 
     // The colour of each car's studio light
-    const lights = ["#7accff", "#759cff", "#ffaa70", "#ff7aa9", "#68dddd", "#b985ff", "#ff8263"];
+    const lights = ["#7accff", "#759cff", "#ffaa70", "#ff7aa9", "#68dddd", "#b985ff", "#ff8263", "#ffc468", "#8fb0ff"];
 
     const $ = id => document.getElementById(id);
 
@@ -266,6 +272,7 @@
     function pick(i) {
       const c = cars[now = i], img = pictures[i];
       $("name").textContent = c[0];
+      $("soon").hidden = !c[8];
       $("special").textContent = c[5];
       $("ult").textContent = c[6];
       $("does").textContent = c[7];
