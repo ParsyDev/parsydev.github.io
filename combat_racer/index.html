@@ -97,7 +97,6 @@
     .cars button[aria-pressed="true"] img { opacity: 1; filter: brightness(0); }
 
     .strip h2 { display: inline-block; font-size: 30px; }
-    .soon { margin-left: 14px; color: var(--hue); }
     #bars { display: grid; grid-template-columns: auto auto; gap: 4px 38px; margin-top: 12px; }
     .row { display: grid; grid-template-columns: 96px 122px; align-items: center; color: var(--soft); }
     .row:nth-child(even) { grid-template-columns: 70px 122px; }
@@ -181,7 +180,7 @@
         <div class="ask">Choose your car</div>
         <section class="strip" aria-label="Cars">
           <div class="cars" id="cars"></div>
-          <div><h2 class="fat" id="name"></h2><span class="soon" id="soon">Comes with the next version</span><div id="bars"></div></div>
+          <div><h2 class="fat" id="name"></h2><div id="bars"></div></div>
           <div class="ult"><div class="fat" id="ult"></div><span id="does"></span><span id="special"></span></div>
         </section>
         <div class="tiles">
@@ -234,8 +233,8 @@
       ["Phantom", 69, 50, 67, 46, "Two small front guns, self-loading", "Grapple", "Hooks a car or wall, pulls you in"],
       ["Apex", 92, 63, 94, 17, "Mends a tyre with one click", "Slipstream", "Huge slipstream, also from far back"],
       ["Comet", 85, 92, 89, 8, "Passing cars close pulls you on", "Fire trail", "Free nitro, sets the road on fire"],
-      ["Cabbie", 62, 67, 83, 61, "No bumps for a while refills nitro", "Hop in", "Takes a car along, into walls", true],
-      ["Mercy", 69, 42, 33, 67, "Heals itself, drops a repair case", "Make way", "Shoves and hurts cars ahead", true]
+      ["Cabbie", 62, 67, 83, 61, "No bumps for a while refills nitro", "Hop in", "Takes a car along, into walls"],
+      ["Mercy", 69, 42, 33, 67, "Heals itself, drops a repair case", "Make way", "Shoves and hurts cars ahead"]
     ];
 
     // The colour of each car's studio light
@@ -272,7 +271,6 @@
     function pick(i) {
       const c = cars[now = i], img = pictures[i];
       $("name").textContent = c[0];
-      $("soon").hidden = !c[8];
       $("special").textContent = c[5];
       $("ult").textContent = c[6];
       $("does").textContent = c[7];
